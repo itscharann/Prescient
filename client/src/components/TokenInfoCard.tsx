@@ -196,35 +196,37 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
   const formattedDate = date.toLocaleString();
 
   return (
-    <Card className="w-full mb-4 border-blue-200">
-      <CardHeader className="bg-blue-50 rounded-t-lg">
+    <Card className="w-full mb-4 border-blue-200 shadow-sm">
+      <CardHeader className="bg-blue-50 rounded-t-lg py-3">
         <div className="flex justify-between items-start">
           <div>
-            <Badge variant="outline" className="bg-blue-100 text-blue-700 mb-2">
-              SEI Blockchain
-            </Badge>
-            <CardTitle className="flex items-center">
-              <ShieldCheck className="mr-2 h-5 w-5 text-blue-600" />
-              Health Data Token
-            </CardTitle>
-            <CardDescription className="mt-1">
+            <div className="flex items-center">
+              <Badge variant="outline" className="bg-blue-100 text-blue-700 mb-1 text-xs">
+                Sei Blockchain
+              </Badge>
+              <CardTitle className="flex items-center text-sm ml-2">
+                <ShieldCheck className="mr-1 h-3.5 w-3.5 text-blue-600" />
+                MediLedger
+              </CardTitle>
+            </div>
+            <CardDescription className="text-xs">
               Tokenized on {formattedDate}
             </CardDescription>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            className="text-blue-600 hover:text-blue-800 hover:bg-blue-100"
+            className="text-blue-600 hover:text-blue-800 hover:bg-blue-100 h-7 p-1"
             onClick={() => handleCopyToClipboard(tokenId)}
           >
-            <ClipboardCopy className="h-4 w-4 mr-1" />
-            Copy ID
+            <ClipboardCopy className="h-3.5 w-3.5 mr-1" />
+            <span className="text-xs">Copy ID</span>
           </Button>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
-        <div className="space-y-2 text-sm">
+      <CardContent className="py-2">
+        <div className="space-y-1 text-xs">
           <div className="flex justify-between items-start">
             <span className="font-medium text-gray-500">Token ID:</span>
             <span className="text-right font-mono bg-gray-100 p-1 rounded text-xs max-w-[70%] truncate">{tokenId}</span>
@@ -250,18 +252,29 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
           )}
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full mt-4 text-blue-600 border-blue-200 hover:bg-blue-50"
-          onClick={() => setShowDetails(!showDetails)}
-        >
-          {showDetails ? 'Hide Details' : 'View Details'}
-        </Button>
+        <div className="flex justify-between items-center mt-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs text-blue-600 h-6 px-2 py-0"
+            onClick={() => setShowDetails(!showDetails)}
+          >
+            {showDetails ? 'Hide Details' : 'View Details'}
+          </Button>
+          
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" className="text-xs h-6 px-2 py-0">
+                <Share2 className="mr-1 h-3 w-3" />
+                Grant Access
+              </Button>
+            </DialogTrigger>
+          </Dialog>
+        </div>
 
         {showDetails && (
-          <div className="mt-4 border rounded-md p-3 space-y-3 text-sm">
-            <h4 className="font-semibold">Blockchain Details</h4>
+          <div className="mt-2 border rounded-md p-2 space-y-1 text-xs">
+            <h4 className="font-semibold text-xs">Blockchain Details</h4>
             
             <div className="space-y-1">
               <div className="flex justify-between">
@@ -294,15 +307,8 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
         )}
       </CardContent>
 
-      <CardFooter className="flex-col">
-        <Separator className="mb-4" />
+      <CardFooter className="py-1">
         <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" className="w-full mb-2">
-              <Share2 className="mr-2 h-4 w-4" />
-              Grant Access
-            </Button>
-          </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>Grant Access to Health Data</DialogTitle>

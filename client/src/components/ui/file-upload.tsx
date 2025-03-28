@@ -40,7 +40,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     
     // Check file size
     if (file.size > maxSize) {
-      setError(`Health record too large! Please upload a smaller file (max ${Math.round(maxSize / (1024 * 1024))}MB)`);
+      // Randomize error messages for size limit as well
+      const sizeErrorMessages = [
+        `Health record too large! Please upload a smaller file (max ${Math.round(maxSize / (1024 * 1024))}MB).`,
+        `Whoa, that's a big file! Keep it under ${Math.round(maxSize / (1024 * 1024))}MB please.`,
+        `Your file is too powerful for our servers! Max size: ${Math.round(maxSize / (1024 * 1024))}MB.`,
+        `Size matters! Please keep your records under ${Math.round(maxSize / (1024 * 1024))}MB.`,
+        `That's a heavyweight file. We need something under ${Math.round(maxSize / (1024 * 1024))}MB.`
+      ];
+      const randomSizeIndex = Math.floor(Math.random() * sizeErrorMessages.length);
+      setError(sizeErrorMessages[randomSizeIndex]);
       return null;
     }
     
@@ -59,7 +68,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             (type.endsWith('/*') && fileType.startsWith(type.replace('*', '')));
         }
       })) {
-        setError(`Haha! Caught you there! Please upload valid health records!`);
+        // Randomize error messages
+        const errorMessages = [
+          "Almost had us! But we need valid health records for real insights. Try again.",
+          "Nice trick, but our AI only works with real health data. Let's keep it legit.",
+          "Clever! But we're here for serious health insights—upload valid records.",
+          "We see what you did there. Now, how about some actual health data?",
+          "Good one! But AI can't predict much from fake records. Let's do this right."
+        ];
+        const randomIndex = Math.floor(Math.random() * errorMessages.length);
+        setError(errorMessages[randomIndex]);
         return null;
       }
     }
@@ -172,9 +190,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           </div>
           
           {error && (
-            <div className="flex items-center text-red-600 text-sm mt-2 ml-1">
-              <AlertCircle className="h-4 w-4 mr-1" />
-              {error}
+            <div className="flex items-center justify-center text-red-600 text-sm mt-4">
+              <div className="flex items-center bg-red-50 border border-red-100 rounded-lg px-4 py-3 max-w-md">
+                <AlertCircle className="h-5 w-5 mr-2 text-red-500 flex-shrink-0" />
+                <span className="text-center">{error}</span>
+              </div>
             </div>
           )}
         </>

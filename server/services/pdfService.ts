@@ -27,9 +27,12 @@ interface ExtractedFileContent {
 async function extractFromPdf(buffer: Buffer): Promise<ExtractedFileContent> {
   try {
     const data = new Uint8Array(buffer);
-    const loadingTask = pdfjs.getDocument({ data });
-    const pdf = await loadingTask.promise;
+    const loadingTask = await import('pdfjs-dist').then(pdfjs => {
+      pdfjs.GlobalWorkerOptions.workerSrc = require('pdfjs-dist/build/pdf.worker.js');
+      return pdfjs.getDocument({ data });
+    });
 
+    const pdf = await loadingTask.promise;
     let text = '';
     const maxPages = pdf.numPages;
 
@@ -37,10 +40,14 @@ async function extractFromPdf(buffer: Buffer): Promise<ExtractedFileContent> {
       try {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        text += content.items.map((item: any) => item.str).join(' ') + '\n';
+        const pageText = content.items
+          .map((item: any) => item.str)
+          .join(' ')
+          .replace(/\s+/g, ' '); // Normalize whitespace
+        text += pageText + '\n\n'; // Add double newline between pages
       } catch (pageError) {
         log(`Error processing page ${i}: ${pageError.message}`, 'file-analysis');
-        continue; // Skip problematic pages instead of failing completely
+        continue;
       }
     }
 

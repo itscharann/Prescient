@@ -110,7 +110,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract text from the file using the appropriate extractor
       extractedContent = await extractTextFromFile(req.file.buffer, req.file.mimetype);
       log(`Extracted ${extractedContent.text.length} characters from ${req.file.mimetype}`, 'file-analysis');
-      }
 
       // Save file for record-keeping (optional)
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);

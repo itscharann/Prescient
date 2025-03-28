@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HealthAnalysis, HealthMarker } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertCircle, AlertTriangle, CheckCircle } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, LockIcon } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 
 interface ResultsSectionProps {
   analysis: HealthAnalysis | null;
@@ -149,6 +151,8 @@ interface HealthMarkerCardProps {
 }
 
 const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => {
+  const [expanded, setExpanded] = useState(false);
+  
   const colorMap = {
     critical: 'border-red-200 bg-red-50',
     abnormal: 'border-yellow-200 bg-yellow-50',
@@ -166,6 +170,8 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
     abnormal: <AlertTriangle className="h-5 w-5 text-yellow-600" />,
     normal: <CheckCircle className="h-5 w-5 text-green-600" />
   };
+
+  const showDeeperInsights = type === 'critical' || type === 'abnormal';
 
   return (
     <Card className={`border ${colorMap[type]}`}>
@@ -190,21 +196,55 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
         </div>
       </CardHeader>
       
-      <CardContent>
-        <p className="text-sm mb-3">{marker.description}</p>
+      <CardContent className="pb-2">
+        <div 
+          className="flex items-center justify-between cursor-pointer" 
+          onClick={() => setExpanded(!expanded)}
+        >
+          <p className="text-sm font-medium">Details</p>
+          <Button variant="ghost" size="sm" className="p-0 h-auto">
+            {expanded ? 
+              <ChevronUp className="h-5 w-5" /> : 
+              <ChevronDown className="h-5 w-5" />
+            }
+          </Button>
+        </div>
         
-        {marker.recommendations.length > 0 && (
-          <>
-            <Separator className="mb-3" />
-            <div className="text-sm">
-              <p className="font-medium mb-2">Recommendations:</p>
-              <ul className="list-disc pl-4 space-y-1">
-                {marker.recommendations.map((rec: string, index: number) => (
-                  <li key={index}>{rec}</li>
-                ))}
-              </ul>
-            </div>
-          </>
+        {expanded && (
+          <div className="pt-3 pb-2">
+            <p className="text-sm mb-3">{marker.description}</p>
+            
+            {marker.recommendations.length > 0 && (
+              <>
+                <Separator className="my-3" />
+                <div className="text-sm">
+                  <p className="font-medium mb-2">Recommendations:</p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    {marker.recommendations.map((rec: string, index: number) => (
+                      <li key={index}>{rec}</li>
+                    ))}
+                  </ul>
+                  
+                  {showDeeperInsights && (
+                    <div className="mt-4 bg-blue-50 border border-blue-100 p-3 rounded-md">
+                      <div className="flex items-start">
+                        <LockIcon className="h-5 w-5 text-blue-500 mt-0.5 mr-2 flex-shrink-0" />
+                        <div>
+                          <p className="font-medium text-blue-700">Unlock Deeper Insights:</p>
+                          <p className="text-sm text-blue-600 mt-1">
+                            Connect your account to access your full health history, tracking predictive markers, potential causes, and long-term trends
+                            <Button variant="link" className="px-0 h-auto text-sm font-semibold text-blue-600">
+                              (Sign Up)
+                            </Button>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         )}
       </CardContent>
     </Card>

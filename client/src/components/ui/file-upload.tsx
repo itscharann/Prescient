@@ -137,11 +137,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     <div className="space-y-2">
       {!file ? (
         <>
-          <Card
-            className={`border-2 border-dashed cursor-pointer transition-colors ${
+          <div
+            className={`border-2 border-dashed cursor-pointer transition-colors rounded-lg ${
               isDragging 
-                ? 'border-primary bg-primary/5' 
-                : 'border-muted-foreground/20 hover:border-primary/50'
+                ? 'border-blue-400 bg-blue-50' 
+                : 'border-gray-300 hover:border-blue-300'
             }`}
             onDragEnter={handleDrag}
             onDragOver={handleDrag}
@@ -149,14 +149,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             onDrop={handleDrop}
             onClick={() => document.getElementById('file-upload')?.click()}
           >
-            <CardContent className="py-10 flex flex-col items-center justify-center space-y-2 text-center">
-              <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+            <div className="py-8 flex flex-col items-center justify-center space-y-2 text-center">
+              <div className="h-14 w-14 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                <Upload className="h-7 w-7 text-blue-500" />
+              </div>
               <div>
-                <p className="font-medium">
-                  Drag and drop your PDF file or click to browse
+                <p className="font-medium text-gray-700">
+                  Drag and drop your file here
                 </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Supports PDF files up to {Math.round(maxSize / (1024 * 1024))}MB
+                <p className="text-sm text-gray-500 mt-1">
+                  or <span className="text-blue-500 font-medium">browse files</span>
                 </p>
               </div>
               <input
@@ -166,8 +168,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 onChange={handleFileInputChange}
                 className="hidden"
               />
-            </CardContent>
-          </Card>
+            </div>
+          </div>
           
           {error && (
             <div className="flex items-center text-red-600 text-sm mt-2 ml-1">
@@ -177,16 +179,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           )}
         </>
       ) : (
-        <Card className="overflow-hidden">
-          <CardContent className="p-4">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+          <div className="p-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center space-x-3">
-                <div className="bg-primary/10 p-2 rounded">
-                  <FileText className="h-6 w-6 text-primary" />
+                <div className="bg-blue-50 p-2 rounded">
+                  <FileText className="h-6 w-6 text-blue-500" />
                 </div>
                 <div className="max-w-[200px]">
                   <p className="font-medium text-sm truncate">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-gray-500">
                     {(file.size / 1024).toFixed(1)} KB
                   </p>
                 </div>
@@ -202,6 +204,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                         e.stopPropagation();
                         handleRemoveFile();
                       }}
+                      className="text-gray-400 hover:text-gray-600"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -210,7 +213,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                     </div>
                   </>
                 ) : (
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-gray-500">
                     {progress}%
                   </div>
                 )}
@@ -220,11 +223,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             {isUploading && (
               <Progress 
                 value={progress} 
-                className="h-1 mt-3" 
+                className="h-1 mt-3 bg-gray-100" 
               />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </div>
   );

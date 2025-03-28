@@ -60,8 +60,9 @@ export default function HealthAnalysisApp() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <header className="text-center mb-10">
-        <h1 className="text-4xl font-bold mb-4">Health Insights AI</h1>
-        <p className="text-xl text-muted-foreground">Less guessing, more living.</p>
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 flex items-center justify-center">
+          Less guessing, more living <span className="text-yellow-400 ml-2">✨</span>
+        </h1>
       </header>
 
       <div className="space-y-12">

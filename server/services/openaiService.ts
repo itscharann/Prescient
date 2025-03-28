@@ -103,7 +103,7 @@ ${healthData}
 `;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4",
       messages: [
         { role: "system", content: "You are a medical analysis AI that returns detailed health analysis in JSON format." },
         { role: "user", content: prompt }
@@ -123,7 +123,7 @@ ${healthData}
     return processOpenAIResponse(analysisText);
   } catch (error) {
     console.error("Error analyzing health data with OpenAI:", error);
-    return generateFallbackResponse();
+    throw new Error("Failed to analyze health data. Please ensure OpenAI API key is configured correctly.");
   }
 }
 

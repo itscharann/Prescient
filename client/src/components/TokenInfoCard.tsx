@@ -1,31 +1,36 @@
 import React, { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
-// Using fetch API for AJAX requests
-import { useToast } from '@/hooks/use-toast';
-import { ClipboardCopy, Eye, ShieldCheck, Lock, Share2 } from 'lucide-react';
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+import { 
+  ShieldCheck, 
+  Share2, 
+  ClipboardCopy, 
+  Eye, 
+  Lock,
+  AlertCircle
+} from 'lucide-react';
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
 } from "@/components/ui/card";
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from '@/hooks/use-toast';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 
 interface TokenInfoCardProps {
   tokenId: string;
@@ -57,146 +62,106 @@ interface TokenDetails {
 }
 
 const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
-  const [tokenDetails, setTokenDetails] = useState<TokenDetails | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [granteeId, setGranteeId] = useState('');
   const [showDetails, setShowDetails] = useState(false);
-  const { toast } = useToast();
-
-  // Fetch token details
-  React.useEffect(() => {
-    const fetchTokenDetails = async () => {
-      if (!tokenId) return;
-      
-      setIsLoading(true);
-      try {
-        const response = await fetch(`/api/tokens/${tokenId}`);
-        const data = await response.json();
-        if (data.success && data.token) {
-          setTokenDetails(data.token);
-        }
-      } catch (error) {
-        console.error('Failed to fetch token details:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load token details. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchTokenDetails();
-  }, [tokenId, toast]);
-
-  // Grant access mutation
+  const [granteeId, setGranteeId] = useState('');
+  
+  const { data, isLoading, error } = useQuery<{ success: boolean, token: TokenDetails }>({
+    queryKey: [`/api/tokens/${tokenId}`],
+    enabled: !!tokenId,
+  });
+  
   const grantAccessMutation = useMutation({
-    mutationFn: async (data: { granteeId: string; accessType: 'read' | 'write' }) => {
-      const response = await fetch(`/api/tokens/${tokenId}/access`, {
+    mutationFn: async ({ tokenId, userId, accessType }: { tokenId: string, userId: string, accessType: 'read' | 'write' }) => {
+      return await apiRequest(`/api/tokens/${tokenId}/access`, {
         method: 'POST',
+        body: JSON.stringify({
+          userId,
+          accessType
+        }),
         headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
+          'Content-Type': 'application/json'
+        }
       });
-      return response.json();
     },
     onSuccess: () => {
       toast({
-        title: "Access Granted",
-        description: `Access successfully granted to ${granteeId}`,
+        title: 'Access granted',
+        description: `Access has been granted to user ${granteeId}`,
+        variant: 'default',
       });
       setGranteeId('');
     },
-    onError: (error) => {
-      console.error('Failed to grant access:', error);
+    onError: (error: any) => {
       toast({
-        title: "Failed to Grant Access",
-        description: "There was an error granting access. Please try again.",
-        variant: "destructive",
+        title: 'Error granting access',
+        description: error.message || 'Failed to grant access',
+        variant: 'destructive',
       });
-    },
+    }
   });
-
+  
   const handleGrantAccess = (accessType: 'read' | 'write') => {
     if (!granteeId) {
       toast({
-        title: "Input Required",
-        description: "Please enter a recipient ID to grant access.",
-        variant: "destructive",
+        title: 'Recipient ID required',
+        description: 'Please enter a recipient ID',
+        variant: 'destructive',
       });
       return;
     }
-
-    grantAccessMutation.mutate({ granteeId, accessType });
+    
+    grantAccessMutation.mutate({
+      tokenId,
+      userId: granteeId,
+      accessType
+    });
   };
-
+  
   const handleCopyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
       .then(() => {
         toast({
-          title: "Copied!",
-          description: "Token ID copied to clipboard",
+          title: 'Copied to clipboard',
+          description: 'Token ID has been copied to clipboard',
+          variant: 'default',
         });
       })
       .catch(() => {
         toast({
-          title: "Failed to copy",
-          description: "Could not copy to clipboard",
-          variant: "destructive",
+          title: 'Failed to copy',
+          description: 'Could not copy to clipboard',
+          variant: 'destructive',
         });
       });
   };
-
+  
   if (isLoading) {
     return (
-      <Card className="w-full mb-4">
-        <CardHeader>
-          <CardTitle>
-            <div className="h-6 bg-gray-200 rounded animate-pulse w-3/4"></div>
-          </CardTitle>
-          <CardDescription>
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2 mt-2"></div>
-          </CardDescription>
-        </CardHeader>
+      <Card className="w-full mb-4 p-4 text-center">
         <CardContent>
-          <div className="space-y-2">
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-full"></div>
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-5/6"></div>
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-4/6"></div>
-          </div>
+          <p className="text-gray-500">Loading token data...</p>
         </CardContent>
       </Card>
     );
   }
-
-  if (!tokenDetails) {
+  
+  if (error || !data || !data.success) {
     return (
-      <Card className="w-full mb-4 border-yellow-200 bg-yellow-50">
-        <CardHeader>
-          <CardTitle className="flex items-center text-yellow-700">
-            <Eye className="mr-2 h-5 w-5" />
-            Token Information
-          </CardTitle>
-          <CardDescription>
-            Token ID: {tokenId}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-yellow-600">
-            Token details are being loaded from the SEI blockchain...
-          </p>
+      <Card className="w-full mb-4 p-4">
+        <CardContent className="flex items-center text-red-600">
+          <AlertCircle className="h-5 w-5 mr-2" />
+          <p>Could not load token information. The data might not be available on the blockchain.</p>
         </CardContent>
       </Card>
     );
   }
-
+  
+  const tokenDetails = data.token;
   const date = new Date(tokenDetails.metadata.timestamp);
   const formattedDate = date.toLocaleString();
-
+  
   return (
-    <Card className="w-full mb-4 border-blue-200 shadow-sm">
+    <Card className="w-full mb-6 border-blue-200 shadow-sm">
       <CardHeader className="bg-blue-50 rounded-t-lg py-3">
         <div className="flex justify-between items-start">
           <div>
@@ -269,6 +234,62 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
                 Grant Access
               </Button>
             </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Grant Access to Health Data</DialogTitle>
+                <DialogDescription>
+                  Share access to this health record with healthcare providers or family members.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="granteeId" className="text-right">
+                    Recipient ID
+                  </Label>
+                  <Input
+                    id="granteeId"
+                    value={granteeId}
+                    onChange={(e) => setGranteeId(e.target.value)}
+                    placeholder="Enter recipient ID"
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right">
+                    Permissions
+                  </Label>
+                  <div className="col-span-3 flex flex-col gap-2">
+                    <div className="flex items-center">
+                      <Eye className="h-4 w-4 mr-2 text-blue-600" />
+                      <span>Read access allows viewing health data</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Lock className="h-4 w-4 mr-2 text-red-600" />
+                      <span>Write access allows modifying health data</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter className="flex space-x-2">
+                <Button 
+                  type="button" 
+                  variant="outline"
+                  onClick={() => handleGrantAccess('read')}
+                  disabled={grantAccessMutation.isPending}
+                >
+                  <Eye className="h-4 w-4 mr-2" />
+                  Grant Read Access
+                </Button>
+                <Button 
+                  type="button"
+                  onClick={() => handleGrantAccess('write')}
+                  disabled={grantAccessMutation.isPending}
+                >
+                  <Lock className="h-4 w-4 mr-2" />
+                  Grant Write Access
+                </Button>
+              </DialogFooter>
+            </DialogContent>
           </Dialog>
         </div>
 
@@ -306,67 +327,6 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
           </div>
         )}
       </CardContent>
-
-      <CardFooter className="py-1">
-        <Dialog>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Grant Access to Health Data</DialogTitle>
-              <DialogDescription>
-                Share access to this health record with healthcare providers or family members.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="granteeId" className="text-right">
-                  Recipient ID
-                </Label>
-                <Input
-                  id="granteeId"
-                  value={granteeId}
-                  onChange={(e) => setGranteeId(e.target.value)}
-                  placeholder="Enter recipient ID"
-                  className="col-span-3"
-                />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label className="text-right">
-                  Permissions
-                </Label>
-                <div className="col-span-3 flex flex-col gap-2">
-                  <div className="flex items-center">
-                    <Eye className="h-4 w-4 mr-2 text-blue-600" />
-                    <span>Read access allows viewing health data</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Lock className="h-4 w-4 mr-2 text-red-600" />
-                    <span>Write access allows modifying health data</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <DialogFooter className="flex space-x-2">
-              <Button 
-                type="button" 
-                variant="outline"
-                onClick={() => handleGrantAccess('read')}
-                disabled={grantAccessMutation.isPending}
-              >
-                <Eye className="h-4 w-4 mr-2" />
-                Grant Read Access
-              </Button>
-              <Button 
-                type="button"
-                onClick={() => handleGrantAccess('write')}
-                disabled={grantAccessMutation.isPending}
-              >
-                <Lock className="h-4 w-4 mr-2" />
-                Grant Write Access
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </CardFooter>
     </Card>
   );
 };

@@ -13,8 +13,8 @@ interface FileUploadProps {
 }
 
 export const FileUpload: React.FC<FileUploadProps> = ({
-  accept = '*',
-  maxSize = 5 * 1024 * 1024, // 5MB
+  accept = '.pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,*',
+  maxSize = 10 * 1024 * 1024, // 10MB
   onFileChange,
   file
 }) => {

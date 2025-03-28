@@ -33,11 +33,14 @@ const UploadSection: React.FC<UploadSectionProps> = ({
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto font-medium">
             Unlock predictive AI—personalized health insights at your fingertips.
           </p>
+          <p className="text-xs text-gray-500 mt-3 max-w-2xl mx-auto">
+            Supports PDF, JPG, PNG, HEIC, and other formats. Max size: 10MB
+          </p>
         </div>
         
         <div className="max-w-md mx-auto">
           <FileUpload
-            accept=".pdf"
+            accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,*"
             maxSize={10 * 1024 * 1024} // 10MB
             onFileChange={onFileChange}
             file={file}

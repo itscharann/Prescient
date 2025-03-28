@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { FileWithPreview, HealthAnalysis, CommunityChannel } from '@/lib/types';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, ApiError } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 
 // Components
@@ -34,34 +34,39 @@ export default function HealthAnalysisApp() {
         description: 'Your health data has been analyzed successfully.',
       });
     },
-    onError: (error: any) => {
+    onError: async (error: any) => {
       console.error('Analysis failed:', error);
       
-      // Check if this is the non-health data validation error
-      if (error.response && error.response.status === 400) {
-        error.response.json().then((data: any) => {
+      // Check if this is an API error with response data
+      if (error instanceof ApiError) {
+        try {
+          const data = await error.response.json();
+          
+          // Handle specific validation error for non-health data
           if (data && !data.isValidHealthData) {
             toast({
               title: 'Not Health Data',
-              description: data.message || 'Haha! Caught you there! Please upload valid health records!',
+              description: data.message || 'Please upload valid health records.',
               variant: 'destructive',
             });
           } else {
+            // Other API errors with response data
             toast({
               title: 'Analysis Failed',
               description: data.message || 'Failed to analyze your health data. Please try again.',
               variant: 'destructive',
             });
           }
-        }).catch(() => {
-          // If json parsing fails, show generic error
+        } catch (jsonError) {
+          // If JSON parsing fails, use the response status text
           toast({
             title: 'Analysis Failed',
-            description: error.message || 'Failed to analyze your health data. Please try again.',
+            description: `Error ${error.response.status}: ${error.response.statusText}`,
             variant: 'destructive',
           });
-        });
+        }
       } else {
+        // Generic errors (network issues, etc.)
         toast({
           title: 'Analysis Failed',
           description: error.message || 'Failed to analyze your health data. Please try again.',

@@ -36,18 +36,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       log(`File received: ${req.file.originalname}, ${req.file.mimetype}, ${req.file.size} bytes`, 'routes');
 
-      // Check file type
-      if (!req.file.mimetype.includes('pdf')) {
-        return res.status(400).json({ message: 'Only PDF files are accepted' });
+      // Process file based on mimetype
+      let extractedContent;
+      
+      if (req.file.mimetype.includes('pdf')) {
+        // Extract text from PDF
+        extractedContent = await extractTextFromPdf(req.file.buffer);
+        log(`Extracted ${extractedContent.text.length} characters from PDF`, 'pdf-analysis');
+      } else if (
+        req.file.mimetype.includes('image') || 
+        req.file.mimetype.includes('jpeg') || 
+        req.file.mimetype.includes('png') || 
+        req.file.mimetype.includes('heic')
+      ) {
+        // For image files, we'll use a placeholder with metadata
+        // In a real app, this would use OCR to extract text from images
+        extractedContent = {
+          text: `Image file uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
+          metadata: {
+            title: req.file.originalname,
+            pageCount: 1
+          }
+        };
+        log(`Processing image file: ${req.file.originalname}`, 'file-analysis');
+      } else {
+        // For other file types - placeholder for handling other formats
+        extractedContent = {
+          text: `File uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
+          metadata: {
+            title: req.file.originalname
+          }
+        };
+        log(`Processing generic file: ${req.file.originalname}`, 'file-analysis');
       }
-
-      // Extract text from PDF
-      const extractedContent = await extractTextFromPdf(req.file.buffer);
       
       // Save file for record-keeping (optional)
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);
-      
-      log(`Extracted ${extractedContent.text.length} characters from PDF`, 'pdf-analysis');
       
       // Validate if this is actually health-related data
       // Simple validation to look for common medical terms
@@ -61,8 +85,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hasHealthContent = medicalTerms.some(term => textLower.includes(term));
       
       if (!hasHealthContent) {
+        // Randomize error messages for invalid health data
+        const errorMessages = [
+          "Almost had us! But we need valid health records for real insights. Try again.",
+          "Nice trick, but our AI only works with real health data. Let's keep it legit.",
+          "Clever! But we're here for serious health insights—upload valid records.",
+          "We see what you did there. Now, how about some actual health data?",
+          "Good one! But AI can't predict much from fake records. Let's do this right."
+        ];
+        const randomIndex = Math.floor(Math.random() * errorMessages.length);
+        
         return res.status(400).json({ 
-          message: 'Haha! Caught you there! Please upload valid health records!',
+          message: errorMessages[randomIndex],
           isValidHealthData: false
         });
       }

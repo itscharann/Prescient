@@ -77,7 +77,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         clearInterval(interval);
         setTimeout(() => {
           setShowProgress(false);
-          onFileChange(file);
+          
+          // Create a file with preview for display
+          const fileWithPreview = file as FileWithPreview;
+          fileWithPreview.preview = URL.createObjectURL(file);
+          
+          onFileChange(fileWithPreview);
         }, 500);
       }
     }, 50);

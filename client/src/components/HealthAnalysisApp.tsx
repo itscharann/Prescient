@@ -15,13 +15,19 @@ const HealthAnalysisApp: React.FC = () => {
 
   const analyzeFile = useMutation({
     mutationFn: async (file: File) => {
+      console.log("Analyzing file:", file.name, file.type, file.size);
+      
       const formData = new FormData();
       formData.append('file', file);
       
+      console.log("FormData created with file");
+      
       const response = await apiRequest('POST', '/api/health/analyze', undefined, formData);
+      console.log("Response received:", response.status);
       return response.json();
     },
     onSuccess: (data) => {
+      console.log("Analysis succeeded:", data);
       setAnalysis(data.analysis);
       setCommunities(data.communities);
       toast({
@@ -30,6 +36,7 @@ const HealthAnalysisApp: React.FC = () => {
       });
     },
     onError: (error) => {
+      console.error("Analysis failed:", error);
       toast({
         title: "Analysis Failed",
         description: error.message || "There was an error analyzing your health data",

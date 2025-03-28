@@ -24,9 +24,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // File upload and analysis endpoint
   app.post('/api/health/analyze', upload.single('file'), async (req: Request, res: Response) => {
     try {
+      log(`Received request to /api/health/analyze`, 'routes');
+      
       if (!req.file) {
+        log(`No file found in request`, 'routes');
+        console.log('Request body:', req.body);
+        console.log('Request files:', req.files);
+        console.log('Request headers:', req.headers);
         return res.status(400).json({ message: 'No file uploaded' });
       }
+
+      log(`File received: ${req.file.originalname}, ${req.file.mimetype}, ${req.file.size} bytes`, 'routes');
 
       // Check file type
       if (!req.file.mimetype.includes('pdf')) {
@@ -43,6 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Analyze the extracted health data
       const analysisResult = await analyzeHealthData(extractedContent.text);
+      log(`Analysis completed successfully`, 'routes');
 
       // Store the report (if you want to keep a record)
       // We're using the in-memory storage for simplicity

@@ -11,14 +11,24 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
+  formData?: FormData | undefined,
 ): Promise<Response> {
-  const res = await fetch(url, {
+  // Determine if we're sending JSON data or FormData
+  const options: RequestInit = {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
-  });
+  };
 
+  if (formData) {
+    // FormData should be sent without setting Content-Type
+    // The browser will set it automatically with the correct boundary
+    options.body = formData;
+  } else if (data) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(data);
+  }
+
+  const res = await fetch(url, options);
   await throwIfResNotOk(res);
   return res;
 }

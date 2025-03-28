@@ -13,6 +13,7 @@ export default function HealthAnalysisApp() {
   const [file, setFile] = useState<FileWithPreview | null>(null);
   const [analysis, setAnalysis] = useState<HealthAnalysis | null>(null);
   const [communities, setCommunities] = useState<CommunityChannel[]>([]);
+  const [tokenId, setTokenId] = useState<string | null>(null);
   const { toast } = useToast();
 
   // Setup mutation for file upload and analysis
@@ -29,6 +30,9 @@ export default function HealthAnalysisApp() {
     onSuccess: (data) => {
       setAnalysis(data.analysis);
       setCommunities(data.communities);
+      if (data.token) {
+        setTokenId(data.token);
+      }
       toast({
         title: 'Analysis Complete',
         description: 'Your health data has been analyzed successfully.',
@@ -85,6 +89,7 @@ export default function HealthAnalysisApp() {
     if (!newFile && file) {
       setAnalysis(null);
       setCommunities([]);
+      setTokenId(null);
     }
     setFile(newFile);
   };
@@ -113,7 +118,8 @@ export default function HealthAnalysisApp() {
           <div className="lg:col-span-7">
             <ResultsSection 
               analysis={analysis} 
-              isAnalyzing={analysisMutation.isPending} 
+              isAnalyzing={analysisMutation.isPending}
+              tokenId={tokenId || undefined} 
             />
           </div>
           

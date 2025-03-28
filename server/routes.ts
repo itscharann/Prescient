@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { extractTextFromPdf, saveUploadedFile } from "./services/pdfService";
 import { analyzeHealthData } from "./services/openaiService";
+import { tokenizeHealthData, getUserTokens, getTokenById, grantDataAccess, TokenType } from "./services/tokenService";
 import multer from "multer";
 import { log } from "./vite";
 
@@ -15,18 +16,77 @@ const upload = multer({
   }
 });
 
-// Placeholder functions -  REPLACE these with actual blockchain interaction code
-async function tokenizeHealthData(data: Buffer, userId: string, metadata: any) {
-  // Simulate tokenization -  Replace with actual SEI blockchain interaction
-  const tokenId = `token-${Date.now()}-${userId}`;
-  return { tokenId };
-}
-
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health endpoint
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'ok' });
+  });
+  
+  // SEI Blockchain token endpoints
+  
+  // Get all tokens for a user
+  app.get('/api/tokens', (req: Request, res: Response) => {
+    // In a real app, we would get the user ID from authentication
+    const userId = req.query.userId as string || 'anonymous';
+    const tokens = getUserTokens(userId);
+    
+    res.json({
+      success: true,
+      tokens
+    });
+  });
+  
+  // Get details of a specific token
+  app.get('/api/tokens/:tokenId', (req: Request, res: Response) => {
+    const { tokenId } = req.params;
+    const token = getTokenById(tokenId);
+    
+    if (!token) {
+      return res.status(404).json({
+        success: false,
+        message: 'Token not found'
+      });
+    }
+    
+    res.json({
+      success: true,
+      token
+    });
+  });
+  
+  // Grant access to a token
+  app.post('/api/tokens/:tokenId/access', async (req: Request, res: Response) => {
+    const { tokenId } = req.params;
+    const { granteeId, accessType } = req.body;
+    
+    if (!granteeId || !accessType || !['read', 'write'].includes(accessType)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid request. Required: granteeId and accessType (read or write)'
+      });
+    }
+    
+    try {
+      const result = await grantDataAccess(tokenId, granteeId, accessType as 'read' | 'write');
+      
+      if (!result) {
+        return res.status(404).json({
+          success: false,
+          message: 'Token not found or access could not be granted'
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: `${accessType} access granted to ${granteeId} for token ${tokenId}`
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: `Failed to grant access: ${error.message}`
+      });
+    }
   });
 
   // File upload and analysis endpoint
@@ -112,7 +172,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Tokenize health data on SEI blockchain
       const token = await tokenizeHealthData(
         req.file.buffer,
-        req.user?.id || 'anonymous',
+        'anonymous', // In a real app with authentication, this would be the user ID
         {
           dataType: req.file.mimetype,
           description: `Health record: ${req.file.originalname}`

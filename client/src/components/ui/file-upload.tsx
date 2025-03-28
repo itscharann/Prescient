@@ -40,7 +40,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     
     // Check file size
     if (file.size > maxSize) {
-      setError(`File size exceeds the maximum allowed size (${Math.round(maxSize / (1024 * 1024))}MB)`);
+      setError(`Health record too large! Please upload a smaller file (max ${Math.round(maxSize / (1024 * 1024))}MB)`);
       return null;
     }
     
@@ -59,7 +59,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             (type.endsWith('/*') && fileType.startsWith(type.replace('*', '')));
         }
       })) {
-        setError(`Invalid file type. Accepted formats: ${accept}`);
+        setError(`Haha! Caught you there! Please upload valid health records!`);
         return null;
       }
     }
@@ -155,10 +155,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </div>
               <div>
                 <p className="font-medium text-gray-700">
-                  Drag and drop your file here
+                  Drag and drop your health record here
                 </p>
                 <p className="text-sm text-gray-500 mt-1">
-                  or <span className="text-blue-500 font-medium">browse files</span>
+                  or <span className="text-blue-500 font-medium">browse records</span>
                 </p>
               </div>
               <input

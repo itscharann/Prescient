@@ -26,7 +26,7 @@ const UploadSection: React.FC<UploadSectionProps> = ({
     <section>
       <div className="bg-gray-50 text-gray-800 p-8 rounded-lg border border-gray-200 border-dashed max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Document</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Record</h2>
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto">
             Your health, your control—securely store, access, and understand your medical history anytime.
           </p>
@@ -59,7 +59,7 @@ const UploadSection: React.FC<UploadSectionProps> = ({
                 ) : (
                   <>
                     <Upload className="mr-2 h-5 w-5" />
-                    Analyze Health Data
+                    Analyze Health Record
                   </>
                 )}
               </Button>

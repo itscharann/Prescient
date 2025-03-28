@@ -107,35 +107,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Process file based on mimetype
       let extractedContent;
 
-      if (req.file.mimetype.includes('pdf')) {
-        // Extract text from PDF
-        extractedContent = await extractTextFromPdf(req.file.buffer);
-        log(`Extracted ${extractedContent.text.length} characters from PDF`, 'pdf-analysis');
-      } else if (
-        req.file.mimetype.includes('image') || 
-        req.file.mimetype.includes('jpeg') || 
-        req.file.mimetype.includes('png') || 
-        req.file.mimetype.includes('heic')
-      ) {
-        // For image files, we'll use a placeholder with metadata
-        // In a real app, this would use OCR to extract text from images
-        extractedContent = {
-          text: `Image file uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
-          metadata: {
-            title: req.file.originalname,
-            pageCount: 1
-          }
-        };
-        log(`Processing image file: ${req.file.originalname}`, 'file-analysis');
-      } else {
-        // For other file types - placeholder for handling other formats
-        extractedContent = {
-          text: `File uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
-          metadata: {
-            title: req.file.originalname
-          }
-        };
-        log(`Processing generic file: ${req.file.originalname}`, 'file-analysis');
+      // Extract text from the file using the appropriate extractor
+      extractedContent = await extractTextFromFile(req.file.buffer, req.file.mimetype);
+      log(`Extracted ${extractedContent.text.length} characters from ${req.file.mimetype}`, 'file-analysis');
       }
 
       // Save file for record-keeping (optional)

@@ -49,6 +49,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       log(`Extracted ${extractedContent.text.length} characters from PDF`, 'pdf-analysis');
       
+      // Validate if this is actually health-related data
+      // Simple validation to look for common medical terms
+      const medicalTerms = [
+        'blood', 'cholesterol', 'glucose', 'pressure', 'bmi', 'vitamin',
+        'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
+        'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health'
+      ];
+      
+      const textLower = extractedContent.text.toLowerCase();
+      const hasHealthContent = medicalTerms.some(term => textLower.includes(term));
+      
+      if (!hasHealthContent) {
+        return res.status(400).json({ 
+          message: 'Haha! Caught you there! Please upload valid health records!',
+          isValidHealthData: false
+        });
+      }
+      
       // Analyze the extracted health data
       const analysisResult = await analyzeHealthData(extractedContent.text);
       log(`Analysis completed successfully`, 'routes');

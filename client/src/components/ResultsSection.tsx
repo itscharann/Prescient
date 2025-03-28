@@ -233,10 +233,14 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
                           <p className="font-medium text-blue-700">Unlock Deeper Insights:</p>
                           <p className="text-sm text-blue-600 mt-1">
                             Connect your account to access your full health history, tracking predictive markers, potential causes, and long-term trends
-                            <Button variant="link" className="px-0 h-auto text-sm font-semibold text-blue-600">
-                              (Sign Up)
-                            </Button>
                           </p>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="mt-2 bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700 text-xs rounded-full px-3 py-1"
+                          >
+                            Join the waitlist
+                          </Button>
                         </div>
                       </div>
                     </div>

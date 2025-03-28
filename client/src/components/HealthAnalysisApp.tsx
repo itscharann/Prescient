@@ -34,13 +34,40 @@ export default function HealthAnalysisApp() {
         description: 'Your health data has been analyzed successfully.',
       });
     },
-    onError: (error: Error) => {
+    onError: (error: any) => {
       console.error('Analysis failed:', error);
-      toast({
-        title: 'Analysis Failed',
-        description: error.message || 'Failed to analyze your health data. Please try again.',
-        variant: 'destructive',
-      });
+      
+      // Check if this is the non-health data validation error
+      if (error.response && error.response.status === 400) {
+        error.response.json().then((data: any) => {
+          if (data && !data.isValidHealthData) {
+            toast({
+              title: 'Not Health Data',
+              description: data.message || 'Haha! Caught you there! Please upload valid health records!',
+              variant: 'destructive',
+            });
+          } else {
+            toast({
+              title: 'Analysis Failed',
+              description: data.message || 'Failed to analyze your health data. Please try again.',
+              variant: 'destructive',
+            });
+          }
+        }).catch(() => {
+          // If json parsing fails, show generic error
+          toast({
+            title: 'Analysis Failed',
+            description: error.message || 'Failed to analyze your health data. Please try again.',
+            variant: 'destructive',
+          });
+        });
+      } else {
+        toast({
+          title: 'Analysis Failed',
+          description: error.message || 'Failed to analyze your health data. Please try again.',
+          variant: 'destructive',
+        });
+      }
     },
   });
 

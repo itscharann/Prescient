@@ -35,15 +35,8 @@ export async function analyzeHealthData(healthData: string): Promise<AnalysisRes
       throw new Error("API key not configured");
     }
 
-    const prompt = `You are an expert medical AI assistant analyzing patient health data. 
-    
-Please analyze the following health report and provide:
-1. A clear categorization of health markers into Critical, Abnormal, and Normal ranges
-2. Specific recommendations based on the findings
-3. Relevant community support groups that could benefit the patient
-4. Any lifestyle or dietary modifications that may help improve abnormal markers
-
-The health data to analyze is:
+    const prompt = `
+You're an expert medical AI assistant analyzing patient health data. Based on the following health report, identify critical, abnormal, and normal markers, then recommend suitable community support groups.
 
 FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
 {

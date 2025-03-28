@@ -99,11 +99,12 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
             </h3>
             <div className="grid md:grid-cols-3 gap-3">
               {normalMarkers.map((marker: HealthMarker, index: number) => (
-                <HealthMarkerCard 
-                  key={`normal-${index}`} 
-                  marker={marker} 
-                  type="normal" 
-                />
+                <div key={`normal-${index}`} className="flex justify-center">
+                  <HealthMarkerCard 
+                    marker={marker} 
+                    type="normal" 
+                  />
+                </div>
               ))}
             </div>
           </div>
@@ -174,7 +175,7 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
   const showDeeperInsights = type === 'critical' || type === 'abnormal';
 
   return (
-    <Card className={`border ${colorMap[type]} ${type === 'normal' ? 'text-sm' : ''}`}>
+    <Card className={`border ${colorMap[type]} ${type === 'normal' ? 'text-sm w-full max-w-[90%]' : 'w-full'}`}>
       <CardHeader className={type === 'normal' ? 'p-3 pb-1' : 'pb-2'}>
         <div className="flex justify-between items-start">
           <div>
@@ -256,12 +257,72 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
 };
 
 const AnalysisLoadingState: React.FC = () => {
+  // Facts that appear during loading
+  const loadingFacts = [
+    {
+      title: "Did you know?",
+      content: "80% of health outcomes are influenced by lifestyle and environment—your data helps uncover personalized risks."
+    },
+    {
+      title: "Health Fact",
+      content: "Predictive AI can detect early signs of chronic conditions years before symptoms appear. Prevention starts now."
+    },
+    {
+      title: "Secure by Design",
+      content: "Your medical history stays private and encrypted—only you control who sees it."
+    },
+    {
+      title: "Beyond Symptoms",
+      content: "AI analyzes patterns in your health data, helping doctors make smarter, faster decisions."
+    },
+    {
+      title: "A Global Health Passport",
+      content: "No matter where you are, access your complete medical history in seconds—goodbye lost records."
+    }
+  ];
+  
+  // Get a random fact
+  const [randomFact, setRandomFact] = React.useState(() => {
+    const randomIndex = Math.floor(Math.random() * loadingFacts.length);
+    return loadingFacts[randomIndex];
+  });
+  
+  // Rotate facts every 5 seconds
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      const randomIndex = Math.floor(Math.random() * loadingFacts.length);
+      setRandomFact(loadingFacts[randomIndex]);
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
+  
   return (
-    <div>
+    <div className="font-sans">
       <h2 className="text-2xl font-semibold mb-4">Analyzing Your Health Data</h2>
       <p className="text-muted-foreground mb-6">
         Please wait while our AI analyzes your health report...
       </p>
+      
+      {/* Loading progress */}
+      <div className="mb-10">
+        <div className="h-1 w-full bg-gray-200 rounded-full mb-4 overflow-hidden">
+          <div className="h-full bg-blue-500 animate-pulse rounded-full"></div>
+        </div>
+        
+        {/* Loading fact card */}
+        <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-8">
+          <div className="flex items-start">
+            <div className="bg-blue-100 rounded-full p-2 mr-4">
+              <AlertCircle className="h-5 w-5 text-blue-600" />
+            </div>
+            <div>
+              <h3 className="font-medium text-blue-800">{randomFact.title}</h3>
+              <p className="text-blue-700 mt-1 text-sm">{randomFact.content}</p>
+            </div>
+          </div>
+        </div>
+      </div>
       
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[1, 2, 3].map((i) => (

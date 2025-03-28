@@ -8,6 +8,11 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    @apply antialiased bg-background text-foreground;
+  }
+  
+  h1, h2, h3, h4, h5, h6, p, span, div, button, input, textarea, select, a {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
   }
 }

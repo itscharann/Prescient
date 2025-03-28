@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
 import crypto from 'crypto';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.js';
+import * as pdfjs from 'pdfjs-dist';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 import { createWorker } from 'tesseract.js';
 import * as docx from 'docx';
 import * as xlsx from 'xlsx';
@@ -52,8 +53,8 @@ export async function extractTextFromFile(buffer: Buffer, mimetype: string): Pro
 async function extractFromPdf(buffer: Buffer): Promise<ExtractedFileContent> {
   try {
     const data = new Uint8Array(buffer);
-    const loadingTask = pdfjs.getDocument({ data });
-    const pdf = await loadingTask.promise;
+    const loadingTask = await pdfjs.getDocument({ data }).promise;
+    const pdf = loadingTask;
     let text = '';
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);

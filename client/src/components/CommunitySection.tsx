@@ -39,17 +39,205 @@ const channelDefinitions: ChannelDefinition[] = [
   { name: 'Stress Management', markers: ['stress', 'cortisol'], type: 'abnormal' },
 ];
 
-// Mock chat messages for demonstration
-const mockMessages = [
+// Chat message type
+interface ChatMessage {
+  user: string;
+  time: string;
+  message: string;
+  isCurrentUser: boolean;
+}
+
+// Chat messages for each channel topic
+const channelMessages: Record<string, ChatMessage[]> = {
+  'High Blood Pressure Management': [
+    { 
+      user: 'HealthSeeker92', 
+      time: '2:15 PM', 
+      message: "I've reduced my blood pressure from 160/95 to 128/82 in 3 months by cutting sodium and walking daily.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'BP_Warrior', 
+      time: '2:18 PM', 
+      message: "That's amazing! Did you also change your caffeine intake? That made a big difference for me.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'DrLivingWell', 
+      time: '2:22 PM', 
+      message: "Remember that consistency is key with BP management. Small daily changes add up over time!",
+      isCurrentUser: false
+    }
+  ],
+  'Diabetes Prevention': [
+    { 
+      user: 'GlucoseGuardian', 
+      time: '1:45 PM', 
+      message: "My A1C dropped from 6.4 to 5.7 after following a low-glycemic diet for 6 months.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'SugarFighter', 
+      time: '1:48 PM', 
+      message: "Has anyone tried intermittent fasting? My doctor suggested it for insulin sensitivity.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'HealthCoachJen', 
+      time: '1:52 PM', 
+      message: "Besides diet, strength training twice weekly has shown great results for improving glucose metabolism.",
+      isCurrentUser: false
+    }
+  ],
+  'Heart Health': [
+    { 
+      user: 'CardioChampion', 
+      time: '3:05 PM', 
+      message: "Just got my cholesterol results back - LDL down 30 points after switching to Mediterranean diet!",
+      isCurrentUser: false
+    },
+    { 
+      user: 'HeartWarrior50', 
+      time: '3:09 PM', 
+      message: "Omega-3 supplements made a huge difference for my triglyceride levels. Anyone else tried them?",
+      isCurrentUser: false
+    },
+    { 
+      user: 'Dr_Heartwise', 
+      time: '3:15 PM', 
+      message: "Remember that stress management is just as important as diet for heart health. Try meditation or deep breathing.",
+      isCurrentUser: false
+    }
+  ],
+  'Cholesterol Control': [
+    { 
+      user: 'LipidLowerer', 
+      time: '11:22 AM', 
+      message: "Adding 2 tablespoons of ground flaxseed to my breakfast daily helped lower my LDL by 15%.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'HDL_Booster', 
+      time: '11:28 AM', 
+      message: "Has anyone tried plant stanols/sterols? My doctor recommended them instead of medication.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'NutritionNerd', 
+      time: '11:32 AM', 
+      message: "Don't forget soluble fiber! Beans, oats, apples, and barley are all excellent for cholesterol management.",
+      isCurrentUser: false
+    }
+  ],
+  'Vitamin D Optimization': [
+    { 
+      user: 'SunshineSeeker', 
+      time: '4:15 PM', 
+      message: "I've boosted my vitamin D from 18 to 42 ng/mL by taking 5000 IU daily and spending 15 minutes in morning sun.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'BoneHealth30', 
+      time: '4:20 PM', 
+      message: "Does anyone know if vitamin K2 helps with D absorption? Heard they work together.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'VitaminExpert', 
+      time: '4:25 PM', 
+      message: "Remember to check vitamin D levels every 3-6 months if supplementing, as it's fat-soluble and can build up.",
+      isCurrentUser: false
+    }
+  ],
+  'Liver Health': [
+    { 
+      user: 'LiverGuardian', 
+      time: '10:05 AM', 
+      message: "My ALT/AST levels normalized after eliminating sugar and alcohol completely for 90 days.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'DetoxWarrior', 
+      time: '10:12 AM', 
+      message: "Has anyone tried milk thistle supplements? I've heard mixed results about their effectiveness.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'HepaticHealth', 
+      time: '10:18 AM', 
+      message: "Cruciferous vegetables like broccoli and Brussels sprouts contain compounds that support liver detoxification pathways.",
+      isCurrentUser: false
+    }
+  ],
+  'Preventive Healthcare': [
+    { 
+      user: 'WellnessWatcher', 
+      time: '9:30 AM', 
+      message: "Just scheduled my annual physical, bloodwork, and skin check all in the same week! Prevention is key.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'ProactivePatti', 
+      time: '9:38 AM', 
+      message: "What preventive screenings should someone in their 40s prioritize? Looking to be more systematic.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'Dr_Prevention', 
+      time: '9:45 AM', 
+      message: "Remember that mental health checkups are just as important as physical ones for preventive care!",
+      isCurrentUser: false
+    }
+  ],
+  'Nutrition Planning': [
+    { 
+      user: 'MealPrepMaster', 
+      time: '12:05 PM', 
+      message: "Switching to a plant-forward diet with 2 meatless days per week has improved all my markers significantly.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'NutrientHunter', 
+      time: '12:15 PM', 
+      message: "Anyone have tips for getting enough protein while reducing red meat? Looking for alternatives.",
+      isCurrentUser: false
+    },
+    { 
+      user: 'DietitianDan', 
+      time: '12:25 PM', 
+      message: "Try focusing on nutrient density rather than calories. Choose foods with the most nutrients per calorie!",
+      isCurrentUser: false
+    }
+  ]
+};
+
+// Default messages if channel doesn't have specific messages
+const defaultMessages: ChatMessage[] = [
+  { 
+    user: 'HealthyHelper', 
+    time: '3:30 PM', 
+    message: 'Welcome to the community! This is a safe place to discuss your health concerns and share experiences.',
+    isCurrentUser: false
+  },
+  { 
+    user: 'WellnessGuide', 
+    time: '3:35 PM', 
+    message: 'What specific aspects of this health topic are you most interested in learning about?',
+    isCurrentUser: false
+  }
+];
+
+// Mock messages for initial state
+const mockMessages: ChatMessage[] = [
   { 
     user: 'Anonymous', 
-    time: '8:48:52 PM', 
+    time: '8:48 PM', 
     message: 'I have been managing my blood pressure through diet changes and regular exercise.',
     isCurrentUser: false
   },
   { 
     user: 'Anonymous', 
-    time: '8:48:52 PM', 
+    time: '8:50 PM', 
     message: 'What specific dietary changes worked best for you?',
     isCurrentUser: false
   }
@@ -65,7 +253,7 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
   // State for channel management
   const [relevantChannelsState, setRelevantChannelsState] = useState<ChannelType[]>([]);
   const [activeChannel, setActiveChannel] = useState<string>('');
-  const [messages, setMessages] = useState(mockMessages);
+  const [messages, setMessages] = useState<ChatMessage[]>(mockMessages);
   const [newMessage, setNewMessage] = useState('');
 
   // Use useEffect to set the relevant channels and initialize active channel
@@ -115,10 +303,15 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
     setRelevantChannelsState(channels);
   }, [analysis]);
   
-  // Use a separate useEffect for setting the active channel
+  // Use a separate useEffect for setting the active channel and loading channel-specific messages
   useEffect(() => {
     if (relevantChannelsState.length > 0 && !activeChannel) {
-      setActiveChannel(relevantChannelsState[0].name);
+      const firstChannel = relevantChannelsState[0].name;
+      setActiveChannel(firstChannel);
+      
+      // Load channel-specific messages
+      const channelSpecificMessages = channelMessages[firstChannel] || defaultMessages;
+      setMessages(channelSpecificMessages);
     }
   }, [relevantChannelsState, activeChannel]);
   
@@ -149,11 +342,11 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
 
   const handleChannelClick = (channel: string) => {
     setActiveChannel(channel);
-    // In a real app, we would load channel-specific messages here
+    // Load channel-specific messages when changing channels
+    const channelSpecificMessages = channelMessages[channel] || defaultMessages;
+    setMessages(channelSpecificMessages);
   };
 
-  // We're now using the relevantChannelsState managed through useEffect
-  
   return (
     <Card className="border border-gray-200 shadow-sm">
       <CardContent className="p-6">
@@ -164,7 +357,7 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
         
         <h3 className="text-base font-medium mb-4">Join support channels related to your health markers</h3>
         
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="flex flex-wrap gap-2 mb-6">
           {relevantChannelsState.map((channel) => (
             <Button
               key={channel.name}
@@ -184,19 +377,28 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
         <div className="border-t border-gray-200 pt-5">
           <h3 className="text-lg font-medium mb-4">Discussion: {activeChannel}</h3>
           
-          <div className="space-y-4 mb-4">
+          <div className="space-y-4 mb-4 max-h-64 overflow-y-auto">
             {messages.map((msg, index) => (
-              <div key={index} className="flex items-start space-x-2">
-                <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
-                  <MessageSquare className="h-4 w-4 text-gray-500" />
-                </div>
-                <div className="flex-1">
+              <div key={index} className={`flex items-start space-x-2 ${msg.isCurrentUser ? 'justify-end' : ''}`}>
+                {!msg.isCurrentUser && (
+                  <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                    <MessageSquare className="h-4 w-4 text-gray-500" />
+                  </div>
+                )}
+                <div className={`flex-1 ${msg.isCurrentUser ? 'max-w-[85%]' : 'max-w-[90%]'}`}>
                   <div className="flex items-center space-x-2">
                     <span className="font-medium text-sm">{msg.user}</span>
                     <span className="text-gray-500 text-xs">• {msg.time}</span>
                   </div>
-                  <p className="mt-1 text-gray-700">{msg.message}</p>
+                  <p className={`mt-1 ${msg.isCurrentUser ? 'bg-blue-500 text-white p-2 rounded-lg' : 'text-gray-700'}`}>
+                    {msg.message}
+                  </p>
                 </div>
+                {msg.isCurrentUser && (
+                  <div className="bg-blue-500 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                    <MessageSquare className="h-4 w-4 text-white" />
+                  </div>
+                )}
               </div>
             ))}
           </div>

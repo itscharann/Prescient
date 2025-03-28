@@ -97,7 +97,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
               <CheckCircle className="mr-2 h-5 w-5" />
               Normal Markers
             </h3>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-3">
               {normalMarkers.map((marker: HealthMarker, index: number) => (
                 <HealthMarkerCard 
                   key={`normal-${index}`} 
@@ -174,50 +174,50 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
   const showDeeperInsights = type === 'critical' || type === 'abnormal';
 
   return (
-    <Card className={`border ${colorMap[type]}`}>
-      <CardHeader className="pb-2">
+    <Card className={`border ${colorMap[type]} ${type === 'normal' ? 'text-sm' : ''}`}>
+      <CardHeader className={type === 'normal' ? 'p-3 pb-1' : 'pb-2'}>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-lg">{marker.name}</CardTitle>
+            <CardTitle className={type === 'normal' ? 'text-sm font-semibold' : 'text-lg'}>{marker.name}</CardTitle>
             <CardDescription className="flex items-center mt-1">
               <span className="font-medium">{marker.value}</span>
               {marker.unit && <span className="ml-1 text-muted-foreground">{marker.unit}</span>}
               
-              {marker.percentageFromRange !== undefined && (
+              {marker.percentageFromRange !== undefined && type !== 'normal' && (
                 <span className="ml-2 text-xs">
                   ({marker.percentageFromRange > 0 ? '+' : ''}{marker.percentageFromRange}% from normal range)
                 </span>
               )}
             </CardDescription>
           </div>
-          <Badge variant="outline" className={badgeMap[type]}>
+          <Badge variant="outline" className={`${badgeMap[type]} ${type === 'normal' ? 'text-xs px-2 py-0' : ''}`}>
             {type.charAt(0).toUpperCase() + type.slice(1)}
           </Badge>
         </div>
       </CardHeader>
       
-      <CardContent className="pb-2">
+      <CardContent className={type === 'normal' ? 'p-3 pt-0 pb-1' : 'pb-2'}>
         <div 
           className="flex items-center justify-between cursor-pointer" 
           onClick={() => setExpanded(!expanded)}
         >
-          <p className="text-sm font-medium">Details</p>
+          <p className={`${type === 'normal' ? 'text-xs' : 'text-sm'} font-medium`}>Details</p>
           <Button variant="ghost" size="sm" className="p-0 h-auto">
             {expanded ? 
-              <ChevronUp className="h-5 w-5" /> : 
-              <ChevronDown className="h-5 w-5" />
+              <ChevronUp className={type === 'normal' ? 'h-4 w-4' : 'h-5 w-5'} /> : 
+              <ChevronDown className={type === 'normal' ? 'h-4 w-4' : 'h-5 w-5'} />
             }
           </Button>
         </div>
         
         {expanded && (
           <div className="pt-3 pb-2">
-            <p className="text-sm mb-3">{marker.description}</p>
+            <p className={`${type === 'normal' ? 'text-xs' : 'text-sm'} mb-3`}>{marker.description}</p>
             
             {marker.recommendations.length > 0 && (
               <>
                 <Separator className="my-3" />
-                <div className="text-sm">
+                <div className={type === 'normal' ? 'text-xs' : 'text-sm'}>
                   <p className="font-medium mb-2">Recommendations:</p>
                   <ul className="list-disc pl-4 space-y-1">
                     {marker.recommendations.map((rec: string, index: number) => (

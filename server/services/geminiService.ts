@@ -1,11 +1,10 @@
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { HealthAnalysis, CommunityChannel } from "@shared/schema";
 import { log } from "../vite";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || "sk-dummy-key-for-demonstration"
-});
+// Initialize Google Generative AI with Gemini Pro model
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const geminiProModel = genAI.getGenerativeModel({ model: "gemini-pro" });
 
 export interface AnalysisResponse {
   analysis: HealthAnalysis;
@@ -13,7 +12,7 @@ export interface AnalysisResponse {
 }
 
 /**
- * Analyze health data using OpenAI
+ * Analyze health data using Google's Gemini Pro
  */
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
   try {
@@ -54,62 +53,76 @@ The health data to analyze:
 ${healthData}
 `;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "system",
-          content: "You are a highly precise medical data analyzer. You extract key health markers from lab reports and provide evidence-based insights. Always respond in well-formatted JSON."
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      response_format: { type: "json_object" }
-    });
+    // Set up system prompt + user content for Gemini
+    const fullPrompt = `
+    You are a highly precise medical data analyzer. You extract key health markers from lab reports and provide evidence-based insights. Always respond in well-formatted JSON.
 
-    const analysisText = response.choices[0].message.content || "{}";
-    const analysis = JSON.parse(analysisText) as HealthAnalysis;
+    ${prompt}
+    `;
 
+    // Generate content with Gemini Pro
+    const result = await geminiProModel.generateContent(fullPrompt);
+    const response = await result.response;
+    const analysisText = response.text() || "{}";
+    
+    // Parse the response - need to handle possible formatting issues
+    let analysisJson = analysisText;
+    
+    // In case Gemini doesn't return pure JSON, try to extract JSON portion
+    if (!analysisText.trim().startsWith('{')) {
+      const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        analysisJson = jsonMatch[0];
+      }
+    }
+    
+    log(`Received analysis from Gemini, length: ${analysisJson.length}`, 'gemini-service');
+    
+    // Parse JSON
+    const analysis = JSON.parse(analysisJson) as HealthAnalysis;
+    
     // Generate community channels based on identified markers
     const communities: CommunityChannel[] = [];
     
     // Generate channels for critical markers
-    analysis.criticalMarkers.forEach(marker => {
-      let icon = 'heart';
-      if (marker.name.toLowerCase().includes('cholesterol')) icon = 'heart';
-      else if (marker.name.toLowerCase().includes('glucose') || marker.name.toLowerCase().includes('a1c')) icon = 'droplet';
-      
-      communities.push({
-        name: `r/${marker.name.replace(/\s+/g, '')}`,
-        icon,
-        memberCount: Math.floor(Math.random() * 30000) + 5000,
-        basedOn: marker.name,
-        status: 'critical'
+    if (analysis.criticalMarkers && Array.isArray(analysis.criticalMarkers)) {
+      analysis.criticalMarkers.forEach(marker => {
+        let icon = 'heart';
+        if (marker.name.toLowerCase().includes('cholesterol')) icon = 'heart';
+        else if (marker.name.toLowerCase().includes('glucose') || marker.name.toLowerCase().includes('a1c')) icon = 'droplet';
+        
+        communities.push({
+          name: `r/${marker.name.replace(/\s+/g, '')}`,
+          icon,
+          memberCount: Math.floor(Math.random() * 30000) + 5000,
+          basedOn: marker.name,
+          status: 'critical'
+        });
       });
-    });
+    }
     
     // Generate channels for abnormal markers
-    analysis.abnormalMarkers.forEach(marker => {
-      let icon = 'sun';
-      if (marker.name.toLowerCase().includes('vitamin')) icon = 'sun';
-      
-      communities.push({
-        name: `r/${marker.name.replace(/\s+/g, '')}`,
-        icon,
-        memberCount: Math.floor(Math.random() * 20000) + 2000,
-        basedOn: marker.name,
-        status: 'abnormal'
+    if (analysis.abnormalMarkers && Array.isArray(analysis.abnormalMarkers)) {
+      analysis.abnormalMarkers.forEach(marker => {
+        let icon = 'sun';
+        if (marker.name.toLowerCase().includes('vitamin')) icon = 'sun';
+        
+        communities.push({
+          name: `r/${marker.name.replace(/\s+/g, '')}`,
+          icon,
+          memberCount: Math.floor(Math.random() * 20000) + 2000,
+          basedOn: marker.name,
+          status: 'abnormal'
+        });
       });
-    });
+    }
 
     return {
       analysis,
       communities
     };
-  } catch (error) {
-    log(`Error in OpenAI analysis: ${error.message}`, 'openai-service');
+  } catch (error: any) {
+    log(`Error in Gemini analysis: ${error.message}`, 'gemini-service');
     throw new Error(`Failed to analyze health data: ${error.message}`);
   }
 }

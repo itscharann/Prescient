@@ -1,8 +1,15 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Response, NextFunction } from "express";
+import { Request } from "express";
 import { createServer, type Server } from "http";
+
+// Extend Express Request type to include Multer file properties
+interface MulterRequest extends Request {
+  file?: Express.Multer.File;
+  files?: { [fieldname: string]: Express.Multer.File[] };
+}
 import { storage } from "./storage";
 import { extractTextFromPdf, saveUploadedFile } from "./services/pdfService";
-import { analyzeHealthData } from "./services/openaiService";
+import { analyzeHealthData } from "./services/geminiService";
 import multer from "multer";
 import { log } from "./vite";
 
@@ -22,7 +29,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File upload and analysis endpoint
-  app.post('/api/health/analyze', upload.single('file'), async (req: Request, res: Response) => {
+  app.post('/api/health/analyze', upload.single('file'), async (req: MulterRequest, res: Response) => {
     try {
       log(`Received request to /api/health/analyze`, 'routes');
       
@@ -62,11 +69,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         analysis: analysisResult.analysis,
         communities: analysisResult.communities
       });
-    } catch (error) {
-      log(`Error in file analysis: ${error.message}`, 'routes');
+    } catch (error: any) {
+      const errorMessage = error.message || 'Unknown error occurred';
+      log(`Error in file analysis: ${errorMessage}`, 'routes');
       return res.status(500).json({ 
         message: 'Failed to process health data', 
-        error: error.message 
+        error: errorMessage 
       });
     }
   });

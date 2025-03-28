@@ -179,12 +179,14 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
             <Eye className="mr-2 h-5 w-5" />
             Token Information
           </CardTitle>
-          <CardDescription className="text-yellow-600">
-            Token details are being loaded from the Sei blockchain...
+          <CardDescription>
+            Token ID: {tokenId}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          
+          <p className="text-yellow-600">
+            Token details are being loaded from the Sei blockchain...
+          </p>
         </CardContent>
       </Card>
     );

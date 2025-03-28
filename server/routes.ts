@@ -15,6 +15,14 @@ const upload = multer({
   }
 });
 
+// Placeholder functions -  REPLACE these with actual blockchain interaction code
+async function tokenizeHealthData(data: Buffer, userId: string, metadata: any) {
+  // Simulate tokenization -  Replace with actual SEI blockchain interaction
+  const tokenId = `token-${Date.now()}-${userId}`;
+  return { tokenId };
+}
+
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Health endpoint
   app.get('/api/health', (req: Request, res: Response) => {
@@ -25,7 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/health/analyze', upload.single('file'), async (req: Request, res: Response) => {
     try {
       log(`Received request to /api/health/analyze`, 'routes');
-      
+
       if (!req.file) {
         log(`No file found in request`, 'routes');
         console.log('Request body:', req.body);
@@ -38,7 +46,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Process file based on mimetype
       let extractedContent;
-      
+
       if (req.file.mimetype.includes('pdf')) {
         // Extract text from PDF
         extractedContent = await extractTextFromPdf(req.file.buffer);
@@ -69,10 +77,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
         log(`Processing generic file: ${req.file.originalname}`, 'file-analysis');
       }
-      
+
       // Save file for record-keeping (optional)
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);
-      
+
       // Validate if this is actually health-related data
       // Simple validation to look for common medical terms
       const medicalTerms = [
@@ -80,10 +88,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
         'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health'
       ];
-      
+
       const textLower = extractedContent.text.toLowerCase();
       const hasHealthContent = medicalTerms.some(term => textLower.includes(term));
-      
+
       if (!hasHealthContent) {
         // Randomize error messages for invalid health data
         const errorMessages = [
@@ -94,13 +102,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           "Good one! But AI can't predict much from fake records. Let's do this right."
         ];
         const randomIndex = Math.floor(Math.random() * errorMessages.length);
-        
+
         return res.status(400).json({ 
           message: errorMessages[randomIndex],
           isValidHealthData: false
         });
       }
-      
+
+      // Tokenize health data on SEI blockchain
+      const token = await tokenizeHealthData(
+        req.file.buffer,
+        req.user?.id || 'anonymous',
+        {
+          dataType: req.file.mimetype,
+          description: `Health record: ${req.file.originalname}`
+        }
+      );
+      log(`Tokenized health data: ${token.tokenId}`, 'blockchain');
+
+
       // Analyze the extracted health data
       const analysisResult = await analyzeHealthData(extractedContent.text);
       log(`Analysis completed successfully`, 'routes');
@@ -108,11 +128,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Store the report (if you want to keep a record)
       // We're using the in-memory storage for simplicity
       // but in production you'd likely want to persist this to a database
-      
+
       return res.json({
         success: true,
         analysis: analysisResult.analysis,
-        communities: analysisResult.communities
+        communities: analysisResult.communities,
+        token: token.tokenId // Include token ID in the response
       });
     } catch (error: any) {
       const errorMessage = error.message || 'Unknown error occurred';

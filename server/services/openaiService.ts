@@ -1,68 +1,86 @@
-import OpenAI from "openai";
-import { HealthAnalysis, HealthMarker, CommunityChannel } from '@shared/schema';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+import OpenAI from 'openai';
+import { AnalysisResponse } from '../types';
 
-export interface AnalysisResponse {
-  analysis: HealthAnalysis;
-  communities: CommunityChannel[];
-}
-
-async function processOpenAIResponse(analysisText: string): Promise<AnalysisResponse> {
-  try {
-    const parsedData = JSON.parse(analysisText);
-    return parsedData as AnalysisResponse;
-  } catch (error) {
-    console.error("Failed to parse OpenAI response:", error);
-    console.error("Raw response:", analysisText);
-    throw new Error("Failed to parse AI response");
-  }
-}
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
   try {
-    console.log("Starting health data analysis...");
+    console.log("Analyzing health data with OpenAI");
 
     if (!process.env.OPENAI_API_KEY) {
-      throw new Error("OpenAI API key not configured");
-    }
-
-    if (!healthData?.trim()) {
-      throw new Error("No health data provided");
+      console.error("OpenAI API key not found");
+      throw new Error("API key not configured");
     }
 
     const prompt = `
-Analyze the following health data and provide detailed insights. 
-For each marker:
-- Critical: Values far outside normal range requiring immediate attention
-- Abnormal: Values outside normal range but not immediately life-threatening
-- Normal: Values within expected ranges
+      Analyze the following health data and provide insights. 
+      Return the analysis in this exact JSON format:
+      {
+        "analysis": {
+          "summary": {
+            "critical": number,
+            "abnormal": number,
+            "normal": number
+          },
+          "criticalMarkers": [{
+            "name": string,
+            "value": string,
+            "unit": string,
+            "percentageFromRange": number,
+            "description": string,
+            "recommendations": string[],
+            "status": "critical"
+          }],
+          "abnormalMarkers": [same structure as critical],
+          "normalMarkers": [same structure as critical]
+        },
+        "communities": [{
+          "name": string,
+          "icon": string,
+          "memberCount": number,
+          "basedOn": string,
+          "status": "critical" | "abnormal"
+        }]
+      }
 
-The health data is:
-${healthData}
-`;
+      Health Data:
+      ${healthData}
+    `;
 
-    console.log("Sending request to OpenAI...");
     const response = await openai.chat.completions.create({
       model: "gpt-4",
       messages: [
         { role: "system", content: "You are a medical analysis AI that returns detailed health analysis in JSON format." },
         { role: "user", content: prompt }
       ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
+      temperature: 0.7,
+      max_tokens: 2000,
     });
 
-    const analysisText = response.choices[0].message.content;
+    const analysisText = response.choices[0].message.content || "";
+
     if (!analysisText) {
+      console.error("Empty response from OpenAI");
       throw new Error("Empty response from OpenAI");
     }
 
-    console.log("Processing OpenAI response...");
-    return await processOpenAIResponse(analysisText);
-
+    console.log("Successfully received OpenAI response");
+    return processOpenAIResponse(analysisText);
   } catch (error) {
-    console.error("Health analysis failed:", error);
-    throw error;
+    console.error("Error analyzing health data with OpenAI:", error);
+    throw new Error("Failed to analyze health data. Please ensure OpenAI API key is configured correctly.");
+  }
+}
+
+function processOpenAIResponse(analysisText: string): AnalysisResponse {
+  try {
+    return JSON.parse(analysisText);
+  } catch (error) {
+    console.error("Failed to parse OpenAI response:", error);
+    console.error("Raw response:", analysisText);
+    throw new Error("Failed to parse analysis results");
   }
 }

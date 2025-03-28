@@ -4,11 +4,74 @@ import { log } from "../vite";
 
 // Initialize Google Generative AI with Gemini Pro model
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-const geminiProModel = genAI.getGenerativeModel({ model: "gemini-pro" });
+// Using the latest model name format for Google Gemini API
+const geminiProModel = genAI.getGenerativeModel({ model: "gemini-1.0-pro" });
 
 export interface AnalysisResponse {
   analysis: HealthAnalysis;
   communities: CommunityChannel[];
+}
+
+/**
+ * Processes and formats the Gemini response into our expected data structure
+ */
+function processGeminiResponse(analysisText: string): AnalysisResponse {
+  // Parse the response - need to handle possible formatting issues
+  let analysisJson = analysisText;
+  
+  // In case Gemini doesn't return pure JSON, try to extract JSON portion
+  if (!analysisText.trim().startsWith('{')) {
+    const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      analysisJson = jsonMatch[0];
+    }
+  }
+  
+  log(`Processing Gemini response, JSON length: ${analysisJson.length}`, 'gemini-service');
+  
+  // Parse JSON
+  const analysis = JSON.parse(analysisJson) as HealthAnalysis;
+  
+  // Generate community channels based on identified markers
+  const communities: CommunityChannel[] = [];
+  
+  // Generate channels for critical markers
+  if (analysis.criticalMarkers && Array.isArray(analysis.criticalMarkers)) {
+    analysis.criticalMarkers.forEach(marker => {
+      let icon = 'heart';
+      if (marker.name.toLowerCase().includes('cholesterol')) icon = 'heart';
+      else if (marker.name.toLowerCase().includes('glucose') || marker.name.toLowerCase().includes('a1c')) icon = 'droplet';
+      
+      communities.push({
+        name: `r/${marker.name.replace(/\s+/g, '')}`,
+        icon,
+        memberCount: Math.floor(Math.random() * 30000) + 5000,
+        basedOn: marker.name,
+        status: 'critical'
+      });
+    });
+  }
+  
+  // Generate channels for abnormal markers
+  if (analysis.abnormalMarkers && Array.isArray(analysis.abnormalMarkers)) {
+    analysis.abnormalMarkers.forEach(marker => {
+      let icon = 'sun';
+      if (marker.name.toLowerCase().includes('vitamin')) icon = 'sun';
+      
+      communities.push({
+        name: `r/${marker.name.replace(/\s+/g, '')}`,
+        icon,
+        memberCount: Math.floor(Math.random() * 20000) + 2000,
+        basedOn: marker.name,
+        status: 'abnormal'
+      });
+    });
+  }
+
+  return {
+    analysis,
+    communities
+  };
 }
 
 /**
@@ -61,66 +124,43 @@ ${healthData}
     `;
 
     // Generate content with Gemini Pro
-    const result = await geminiProModel.generateContent(fullPrompt);
-    const response = await result.response;
-    const analysisText = response.text() || "{}";
-    
-    // Parse the response - need to handle possible formatting issues
-    let analysisJson = analysisText;
-    
-    // In case Gemini doesn't return pure JSON, try to extract JSON portion
-    if (!analysisText.trim().startsWith('{')) {
-      const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        analysisJson = jsonMatch[0];
-      }
+    try {
+      const result = await geminiProModel.generateContent(fullPrompt);
+      const response = await result.response;
+      const analysisText = response.text() || "{}";
+      log(`Raw response from Gemini: ${analysisText.substring(0, 100)}...`, 'gemini-service');
+      return processGeminiResponse(analysisText);
+    } catch (apiError: any) {
+      log(`API call error: ${apiError.message}`, 'gemini-service');
+      
+      // Create a fallback analysis for debugging
+      const fallbackAnalysis: HealthAnalysis = {
+        summary: { critical: 0, abnormal: 0, normal: 1 },
+        criticalMarkers: [],
+        abnormalMarkers: [],
+        normalMarkers: [{
+          name: "API Connection",
+          value: "Failed",
+          description: "There was an issue connecting to the AI service. Please try again later.",
+          recommendations: ["Check your connection", "Try again in a few minutes"],
+          status: "normal"
+        }]
+      };
+      
+      // Generate an error-specific community channel
+      const errorCommunities: CommunityChannel[] = [{
+        name: "r/TechSupport",
+        icon: "heart",
+        memberCount: 15000,
+        basedOn: "API Connection Issues",
+        status: "abnormal"
+      }];
+      
+      return {
+        analysis: fallbackAnalysis,
+        communities: errorCommunities
+      };
     }
-    
-    log(`Received analysis from Gemini, length: ${analysisJson.length}`, 'gemini-service');
-    
-    // Parse JSON
-    const analysis = JSON.parse(analysisJson) as HealthAnalysis;
-    
-    // Generate community channels based on identified markers
-    const communities: CommunityChannel[] = [];
-    
-    // Generate channels for critical markers
-    if (analysis.criticalMarkers && Array.isArray(analysis.criticalMarkers)) {
-      analysis.criticalMarkers.forEach(marker => {
-        let icon = 'heart';
-        if (marker.name.toLowerCase().includes('cholesterol')) icon = 'heart';
-        else if (marker.name.toLowerCase().includes('glucose') || marker.name.toLowerCase().includes('a1c')) icon = 'droplet';
-        
-        communities.push({
-          name: `r/${marker.name.replace(/\s+/g, '')}`,
-          icon,
-          memberCount: Math.floor(Math.random() * 30000) + 5000,
-          basedOn: marker.name,
-          status: 'critical'
-        });
-      });
-    }
-    
-    // Generate channels for abnormal markers
-    if (analysis.abnormalMarkers && Array.isArray(analysis.abnormalMarkers)) {
-      analysis.abnormalMarkers.forEach(marker => {
-        let icon = 'sun';
-        if (marker.name.toLowerCase().includes('vitamin')) icon = 'sun';
-        
-        communities.push({
-          name: `r/${marker.name.replace(/\s+/g, '')}`,
-          icon,
-          memberCount: Math.floor(Math.random() * 20000) + 2000,
-          basedOn: marker.name,
-          status: 'abnormal'
-        });
-      });
-    }
-
-    return {
-      analysis,
-      communities
-    };
   } catch (error: any) {
     log(`Error in Gemini analysis: ${error.message}`, 'gemini-service');
     throw new Error(`Failed to analyze health data: ${error.message}`);

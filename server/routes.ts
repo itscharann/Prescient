@@ -1,12 +1,5 @@
-import type { Express, Response, NextFunction } from "express";
-import { Request } from "express";
+import type { Express, Response, NextFunction, Request } from "express";
 import { createServer, type Server } from "http";
-
-// Extend Express Request type to include Multer file properties
-interface MulterRequest extends Request {
-  file?: Express.Multer.File;
-  files?: { [fieldname: string]: Express.Multer.File[] };
-}
 import { storage } from "./storage";
 import { extractTextFromPdf, saveUploadedFile } from "./services/pdfService";
 import { analyzeHealthData } from "./services/geminiService";
@@ -29,7 +22,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File upload and analysis endpoint
-  app.post('/api/health/analyze', upload.single('file'), async (req: MulterRequest, res: Response) => {
+  app.post('/api/health/analyze', upload.single('file'), async (req: Request, res: Response) => {
     try {
       log(`Received request to /api/health/analyze`, 'routes');
       

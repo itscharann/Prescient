@@ -2,14 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
 import crypto from 'crypto';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
+import * as pdfjs from 'pdfjs-dist';
 import { createWorker } from 'tesseract.js';
 import * as docx from 'docx';
 import * as xlsx from 'xlsx';
 
 // Configure PDF.js worker
-const pdfjsWorker = require('pdfjs-dist/legacy/build/pdf.worker.entry');
-pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+pdfjs.GlobalWorkerOptions.workerSrc = require('pdfjs-dist/build/pdf.worker.entry');
 import { log } from "../vite";
 
 const mkdirAsync = promisify(fs.mkdir);

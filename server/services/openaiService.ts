@@ -1,7 +1,6 @@
 import OpenAI from "openai";
 import { HealthAnalysis, HealthMarker, CommunityChannel } from '@shared/schema';
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export interface AnalysisResponse {
@@ -9,90 +8,31 @@ export interface AnalysisResponse {
   communities: CommunityChannel[];
 }
 
-/**
- * Processes and formats the OpenAI response into our expected data structure
- */
-function processOpenAIResponse(analysisText: string): AnalysisResponse {
+async function processOpenAIResponse(analysisText: string): Promise<AnalysisResponse> {
   try {
     const parsedData = JSON.parse(analysisText);
     return parsedData as AnalysisResponse;
   } catch (error) {
     console.error("Failed to parse OpenAI response:", error);
     console.error("Raw response:", analysisText);
-    //Should ideally re-throw or handle the error more gracefully instead of using fallback.
-    return generateFallbackResponse();
+    throw new Error("Failed to parse AI response");
   }
 }
 
-/**
- * Analyze health data using OpenAI's GPT-4o
- */
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
   try {
-    console.log("Analyzing health data with OpenAI");
+    console.log("Starting health data analysis...");
 
     if (!process.env.OPENAI_API_KEY) {
-      console.error("OpenAI API key not found");
-      throw new Error("API key not configured");
+      throw new Error("OpenAI API key not configured");
+    }
+
+    if (!healthData?.trim()) {
+      throw new Error("No health data provided");
     }
 
     const prompt = `
-You're an expert medical AI assistant analyzing patient health data. Based on the following health report, identify critical, abnormal, and normal markers, then recommend suitable community support groups.
-
-FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
-{
-  "analysis": {
-    "summary": {
-      "critical": <number of critical markers>,
-      "abnormal": <number of abnormal markers>,
-      "normal": <number of normal markers>
-    },
-    "criticalMarkers": [
-      {
-        "name": "<marker name>",
-        "value": "<value>",
-        "unit": "<unit>",
-        "percentageFromRange": <percentage from normal range>,
-        "description": "<description of the issue>",
-        "recommendations": ["<recommendation 1>", "<recommendation 2>", ...],
-        "status": "critical"
-      }
-    ],
-    "abnormalMarkers": [
-      {
-        "name": "<marker name>",
-        "value": "<value>",
-        "unit": "<unit>",
-        "percentageFromRange": <percentage from normal range>,
-        "description": "<description of the issue>",
-        "recommendations": ["<recommendation 1>", "<recommendation 2>", ...],
-        "status": "abnormal"
-      }
-    ],
-    "normalMarkers": [
-      {
-        "name": "<marker name>",
-        "value": "<value>",
-        "unit": "<unit>",
-        "description": "<description>",
-        "recommendations": [],
-        "status": "normal"
-      }
-    ]
-  },
-  "communities": [
-    {
-      "name": "<community name>",
-      "icon": "<icon name>",
-      "memberCount": <member count>,
-      "basedOn": "<related health marker>",
-      "status": "<critical or abnormal>"
-    }
-  ]
-}
-
-Icons should be one of: heart, brain, activity, users
-
+Analyze the following health data and provide detailed insights. 
 For each marker:
 - Critical: Values far outside normal range requiring immediate attention
 - Abnormal: Values outside normal range but not immediately life-threatening
@@ -102,6 +42,7 @@ The health data is:
 ${healthData}
 `;
 
+    console.log("Sending request to OpenAI...");
     const response = await openai.chat.completions.create({
       model: "gpt-4",
       messages: [
@@ -112,170 +53,16 @@ ${healthData}
       temperature: 0.3,
     });
 
-    const analysisText = response.choices[0].message.content || "";
-
+    const analysisText = response.choices[0].message.content;
     if (!analysisText) {
-      console.error("Empty response from OpenAI");
-      return generateFallbackResponse();
+      throw new Error("Empty response from OpenAI");
     }
 
-    console.log("Successfully received OpenAI response");
-    return processOpenAIResponse(analysisText);
+    console.log("Processing OpenAI response...");
+    return await processOpenAIResponse(analysisText);
+
   } catch (error) {
-    console.error("Error analyzing health data with OpenAI:", error);
-    throw new Error("Failed to analyze health data. Please ensure OpenAI API key is configured correctly.");
+    console.error("Health analysis failed:", error);
+    throw error;
   }
-}
-
-/**
- * Generate a fallback response for when the API call fails
- */
-function generateFallbackResponse(): AnalysisResponse {
-  const fallbackAnalysis: HealthAnalysis = {
-    summary: {
-      critical: 2,
-      abnormal: 3,
-      normal: 5
-    },
-    criticalMarkers: [
-      {
-        name: "Blood Pressure",
-        value: "180/110",
-        unit: "mmHg",
-        percentageFromRange: 50,
-        description: "Your blood pressure is significantly elevated, indicating hypertensive crisis.",
-        recommendations: [
-          "Seek immediate medical attention",
-          "Monitor blood pressure regularly",
-          "Follow a low-sodium diet"
-        ],
-        status: "critical"
-      },
-      {
-        name: "LDL Cholesterol",
-        value: "210",
-        unit: "mg/dL",
-        percentageFromRange: 75,
-        description: "Your LDL cholesterol is very high, increasing risk of heart disease.",
-        recommendations: [
-          "Consult with cardiologist",
-          "Consider medication therapy",
-          "Adopt a heart-healthy diet"
-        ],
-        status: "critical"
-      }
-    ],
-    abnormalMarkers: [
-      {
-        name: "Fasting Blood Glucose",
-        value: "142",
-        unit: "mg/dL",
-        percentageFromRange: 30,
-        description: "Your blood glucose is elevated, suggesting prediabetes.",
-        recommendations: [
-          "Schedule follow-up with doctor",
-          "Limit simple carbohydrates",
-          "Increase physical activity"
-        ],
-        status: "abnormal"
-      },
-      {
-        name: "Triglycerides",
-        value: "190",
-        unit: "mg/dL",
-        percentageFromRange: 25,
-        description: "Your triglyceride levels are above normal range.",
-        recommendations: [
-          "Reduce intake of refined foods",
-          "Limit alcohol consumption",
-          "Increase omega-3 fatty acids"
-        ],
-        status: "abnormal"
-      },
-      {
-        name: "Vitamin D",
-        value: "18",
-        unit: "ng/mL",
-        percentageFromRange: -40,
-        description: "Your vitamin D level is lower than recommended.",
-        recommendations: [
-          "Consider vitamin D supplementation",
-          "Increase sun exposure (15-20 minutes daily)",
-          "Consume more vitamin D rich foods"
-        ],
-        status: "abnormal"
-      }
-    ],
-    normalMarkers: [
-      {
-        name: "Hemoglobin",
-        value: "14.2",
-        unit: "g/dL",
-        description: "Your hemoglobin level is within normal range.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Thyroid Stimulating Hormone",
-        value: "2.5",
-        unit: "mIU/L",
-        description: "Your thyroid function appears normal.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Creatinine",
-        value: "0.9",
-        unit: "mg/dL",
-        description: "Your kidney function appears normal based on creatinine levels.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "HDL Cholesterol",
-        value: "52",
-        unit: "mg/dL",
-        description: "Your HDL (good) cholesterol is within healthy range.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Platelets",
-        value: "250",
-        unit: "K/µL",
-        description: "Your platelet count is normal, indicating proper blood clotting function.",
-        recommendations: [],
-        status: "normal"
-      }
-    ]
-  };
-
-  const fallbackCommunities: CommunityChannel[] = [
-    {
-      name: "Heart Health Support",
-      icon: "heart",
-      memberCount: 15420,
-      basedOn: "high blood pressure and cholesterol levels",
-      status: "critical"
-    },
-    {
-      name: "Prediabetes Management",
-      icon: "activity",
-      memberCount: 8753,
-      basedOn: "elevated blood glucose levels",
-      status: "abnormal"
-    },
-    {
-      name: "Nutrition & Wellness",
-      icon: "users",
-      memberCount: 12645,
-      basedOn: "vitamin deficiency and triglyceride levels",
-      status: "abnormal"
-    }
-  ];
-
-  return {
-    analysis: fallbackAnalysis,
-    communities: fallbackCommunities
-  };
 }

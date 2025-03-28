@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import UploadSection from './UploadSection';
 import ResultsSection from './ResultsSection';
 import CommunitySection from './CommunitySection';
+import TokenInfoCard from './TokenInfoCard';
 
 export default function HealthAnalysisApp() {
   const [file, setFile] = useState<FileWithPreview | null>(null);
@@ -114,25 +115,33 @@ export default function HealthAnalysisApp() {
       
       {/* Two-column layout for results and community */}
       {(analysis || analysisMutation.isPending) && (
-        <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <ResultsSection 
-              analysis={analysis} 
-              isAnalyzing={analysisMutation.isPending}
-              tokenId={tokenId || undefined} 
-            />
-          </div>
+        <>
+          {/* Display token info in a smaller format above both columns if available */}
+          {tokenId && analysis && (
+            <div className="mb-6 max-w-xl mx-auto">
+              <TokenInfoCard tokenId={tokenId} />
+            </div>
+          )}
           
-          <div className="lg:col-span-5 space-y-8">
-            {/* Only show community section when analysis exists */}
-            {analysis && (
-              <CommunitySection 
+          <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ResultsSection 
                 analysis={analysis} 
-                communities={communities} 
+                isAnalyzing={analysisMutation.isPending}
               />
-            )}
+            </div>
+            
+            <div className="lg:col-span-5 space-y-8">
+              {/* Only show community section when analysis exists */}
+              {analysis && (
+                <CommunitySection 
+                  analysis={analysis} 
+                  communities={communities} 
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

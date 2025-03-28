@@ -8,15 +8,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, Lock as LockIcon, ShieldCheck } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import TokenInfoCard from './TokenInfoCard';
+
 
 interface ResultsSectionProps {
   analysis: HealthAnalysis | null;
   isAnalyzing: boolean;
-  tokenId?: string;
 }
 
-const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing, tokenId }) => {
+const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }) => {
   if (isAnalyzing) {
     return <AnalysisLoadingState />;
   }
@@ -31,12 +30,6 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing, 
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-semibold">Analysis Results</h2>
-      
-      {tokenId && (
-        <div className="mb-6">
-          <TokenInfoCard tokenId={tokenId} />
-        </div>
-      )}
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <MarkerSummaryCard 
@@ -277,7 +270,7 @@ const AnalysisLoadingState: React.FC = () => {
     },
     {
       title: "Secure by Design",
-      content: "Your medical history stays private and encrypted—only you control who sees it."
+      content: "Your medical history is securely encrypted on the blockchain—only you control who sees it."
     },
     {
       title: "Beyond Symptoms",

@@ -185,7 +185,7 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
         </CardHeader>
         <CardContent>
           <p className="text-yellow-600">
-            Token details are being loaded from the SEI blockchain...
+            Token details are being loaded from the Sei blockchain...
           </p>
         </CardContent>
       </Card>
@@ -201,11 +201,11 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
         <div className="flex justify-between items-start">
           <div>
             <Badge variant="outline" className="bg-blue-100 text-blue-700 mb-2">
-              SEI Blockchain
+              Sei Blockchain
             </Badge>
             <CardTitle className="flex items-center">
               <ShieldCheck className="mr-2 h-5 w-5 text-blue-600" />
-              Health Data Token
+              MediLedger
             </CardTitle>
             <CardDescription className="mt-1">
               Tokenized on {formattedDate}

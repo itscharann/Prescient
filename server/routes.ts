@@ -155,11 +155,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!hasHealthContent) {
         // Randomize error messages for invalid health data
         const errorMessages = [
-          "Almost had us! But we need valid health records for real insights. Try again.",
-          "Nice trick, but our AI only works with real health data. Let's keep it legit.",
-          "Clever! But we're here for serious health insights—upload valid records.",
-          "We see what you did there. Now, how about some actual health data?",
-          "Good one! But AI can't predict much from fake records. Let's do this right."
+          "We need valid health records to provide accurate insights. Please try again.",
+          "Our AI is specifically designed to analyze health data. Please upload medical records.",
+          "For meaningful analysis, please upload actual health records.",
+          "We couldn't detect health data. Please upload medical records for analysis.",
+          "Our system works best with genuine health records. Please try uploading medical data."
         ];
         const randomIndex = Math.floor(Math.random() * errorMessages.length);
 
@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Tokenize health data on SEI blockchain
+      // Tokenize health data on Sei blockchain
       const token = await tokenizeHealthData(
         req.file.buffer,
         'anonymous', // In a real app with authentication, this would be the user ID

@@ -43,7 +43,7 @@ interface TokenCollection {
 const tokenCache: TokenCollection = { tokens: [] };
 
 /**
- * Create a token representation of health data on the SEI blockchain
+ * Create a token representation of health data on the Sei blockchain
  */
 export async function tokenizeHealthData(
   data: Buffer,
@@ -64,7 +64,7 @@ export async function tokenizeHealthData(
     };
     
     // Log the tokenization process
-    log(`Tokenizing health data on SEI blockchain: ${tokenId}`, 'blockchain');
+    log(`Tokenizing health data on Sei blockchain: ${tokenId}`, 'blockchain');
     
     // Create the token data structure
     const token: HealthDataToken = {
@@ -92,7 +92,7 @@ export async function tokenizeHealthData(
     // Store in the local cache
     tokenCache.tokens.push(token);
     
-    log(`Health data tokenized on SEI blockchain: ${tokenId}`, 'blockchain');
+    log(`Health data tokenized on Sei blockchain: ${tokenId}`, 'blockchain');
     return token;
   } catch (error) {
     log(`Failed to tokenize health data: ${error}`, 'blockchain');
@@ -120,10 +120,10 @@ export async function grantDataAccess(
     // Update the local cache and simulate blockchain transaction
     if (accessType === 'read' && !token.accessControl.readAccess.includes(granteeId)) {
       token.accessControl.readAccess.push(granteeId);
-      log(`Granted read access to ${granteeId} for token ${tokenId} on SEI blockchain`, 'blockchain');
+      log(`Granted read access to ${granteeId} for token ${tokenId} on Sei blockchain`, 'blockchain');
     } else if (accessType === 'write' && !token.accessControl.writeAccess.includes(granteeId)) {
       token.accessControl.writeAccess.push(granteeId);
-      log(`Granted write access to ${granteeId} for token ${tokenId} on SEI blockchain`, 'blockchain');
+      log(`Granted write access to ${granteeId} for token ${tokenId} on Sei blockchain`, 'blockchain');
     }
     
     return true;

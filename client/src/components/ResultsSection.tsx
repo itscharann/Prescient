@@ -1,227 +1,270 @@
-import React, { useState } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { HealthMarker } from '@shared/schema';
-import { ResultsSectionProps, MarkerSummaryProps, HealthMarkerCardProps } from '@/lib/types';
-import { AlertTriangle, AlertCircle, CheckCircle2, ChevronDown } from 'lucide-react';
+import React from 'react';
+import { HealthAnalysis, HealthMarker } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { AlertCircle, AlertTriangle, CheckCircle } from 'lucide-react';
 
-const MarkerSummary: React.FC<MarkerSummaryProps> = ({ critical, abnormal, normal }) => {
-  return (
-    <div className="p-6 border-b">
-      <h3 className="text-lg font-medium mb-4">Health Markers Overview</h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-red-50 rounded-lg p-4 border-l-4 border-red-500">
-          <div className="flex items-center mb-2">
-            <div className="h-3 w-3 rounded-full bg-red-500 mr-2"></div>
-            <h4 className="font-medium">Critical Attention</h4>
-          </div>
-          <p className="text-2xl font-bold">{critical}</p>
-          <p className="text-sm text-neutral-600">markers requiring immediate attention</p>
-        </div>
-        
-        <div className="bg-amber-50 rounded-lg p-4 border-l-4 border-amber-500">
-          <div className="flex items-center mb-2">
-            <div className="h-3 w-3 rounded-full bg-amber-500 mr-2"></div>
-            <h4 className="font-medium">Abnormal</h4>
-          </div>
-          <p className="text-2xl font-bold">{abnormal}</p>
-          <p className="text-sm text-neutral-600">markers requiring monitoring</p>
-        </div>
-        
-        <div className="bg-green-50 rounded-lg p-4 border-l-4 border-green-500">
-          <div className="flex items-center mb-2">
-            <div className="h-3 w-3 rounded-full bg-green-500 mr-2"></div>
-            <h4 className="font-medium">Normal</h4>
-          </div>
-          <p className="text-2xl font-bold">{normal}</p>
-          <p className="text-sm text-neutral-600">markers within healthy range</p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => {
-  const getBackgroundColor = () => {
-    switch (type) {
-      case 'critical':
-        return 'bg-red-50';
-      case 'abnormal':
-        return 'bg-amber-50';
-      default:
-        return 'bg-green-50';
-    }
-  };
-
-  const getBadgeColor = () => {
-    switch (type) {
-      case 'critical':
-        return 'bg-red-500';
-      case 'abnormal':
-        return 'bg-amber-500';
-      default:
-        return 'bg-green-500';
-    }
-  };
-
-  const getTextColor = () => {
-    switch (type) {
-      case 'critical':
-        return 'text-red-500';
-      case 'abnormal':
-        return 'text-amber-500';
-      default:
-        return 'text-green-500';
-    }
-  };
-
-  const getBadgeText = () => {
-    switch (type) {
-      case 'critical':
-        return 'Critical';
-      case 'abnormal':
-        return 'Abnormal';
-      default:
-        return 'Normal';
-    }
-  };
-
-  return (
-    <div className="bg-white border border-neutral-200 rounded-lg mb-3 overflow-hidden shadow-sm">
-      <div className={`${getBackgroundColor()} p-4`}>
-        <div className="flex justify-between items-start">
-          <div>
-            <h5 className="font-medium text-neutral-900">{marker.name}</h5>
-            <p className="text-sm text-neutral-600">
-              {marker.value} {marker.unit} 
-              {marker.percentageFromRange && (
-                <span className={getTextColor()}>
-                  {' '}({marker.percentageFromRange > 0 ? '+' : ''}{marker.percentageFromRange}% {marker.percentageFromRange > 0 ? 'above' : 'below'} normal range)
-                </span>
-              )}
-            </p>
-          </div>
-          <span className={`${getBadgeColor()} text-white text-xs px-2 py-1 rounded-full`}>
-            {getBadgeText()}
-          </span>
-        </div>
-      </div>
-      <div className="p-4">
-        <p className="text-neutral-700 mb-3">{marker.description}</p>
-        
-        <div className="mb-3">
-          <h6 className="text-sm font-medium mb-2">Recommended Actions:</h6>
-          <ul className="list-disc pl-5 text-sm text-neutral-700 space-y-1">
-            {marker.recommendations.map((rec, index) => (
-              <li key={index}>{rec}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-};
+interface ResultsSectionProps {
+  analysis: HealthAnalysis | null;
+  isAnalyzing: boolean;
+}
 
 const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }) => {
-  const [showAllAbnormal, setShowAllAbnormal] = useState(false);
-  
-  if (!analysis && !isAnalyzing) return null;
+  if (isAnalyzing) {
+    return <AnalysisLoadingState />;
+  }
+
+  if (!analysis) {
+    return null;
+  }
+
+  const { summary, criticalMarkers, abnormalMarkers, normalMarkers } = analysis;
+  const totalMarkers = summary.critical + summary.abnormal + summary.normal;
 
   return (
-    <section className="mb-16">
-      <Card>
-        <CardHeader className="bg-primary text-white">
-          <CardTitle>Your Health Analysis</CardTitle>
-          <CardDescription className="text-primary-light/80">
-            Personalized insights based on your medical data
-          </CardDescription>
-        </CardHeader>
+    <div className="space-y-8">
+      <h2 className="text-2xl font-semibold">Analysis Results</h2>
+      
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <MarkerSummaryCard 
+          count={summary.critical} 
+          total={totalMarkers}
+          label="Critical"
+          icon={<AlertCircle className="h-5 w-5 text-red-600" />} 
+          color="border-red-200"
+        />
+        <MarkerSummaryCard 
+          count={summary.abnormal} 
+          total={totalMarkers}
+          label="Abnormal"
+          icon={<AlertTriangle className="h-5 w-5 text-yellow-600" />} 
+          color="border-yellow-200"
+        />
+        <MarkerSummaryCard 
+          count={summary.normal} 
+          total={totalMarkers}
+          label="Normal"
+          icon={<CheckCircle className="h-5 w-5 text-green-600" />} 
+          color="border-green-200"
+        />
+      </div>
+      
+      <div className="space-y-10">
+        {criticalMarkers.length > 0 && (
+          <div>
+            <h3 className="text-xl font-semibold mb-4 flex items-center text-red-600">
+              <AlertCircle className="mr-2 h-5 w-5" />
+              Critical Markers
+            </h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {criticalMarkers.map((marker: HealthMarker, index: number) => (
+                <HealthMarkerCard 
+                  key={`critical-${index}`} 
+                  marker={marker} 
+                  type="critical" 
+                />
+              ))}
+            </div>
+          </div>
+        )}
         
-        {isAnalyzing ? (
-          <CardContent className="p-8 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
-            <p className="text-neutral-600">Our AI is analyzing your health data...</p>
-          </CardContent>
-        ) : analysis && (
+        {abnormalMarkers.length > 0 && (
+          <div>
+            <h3 className="text-xl font-semibold mb-4 flex items-center text-yellow-600">
+              <AlertTriangle className="mr-2 h-5 w-5" />
+              Abnormal Markers
+            </h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {abnormalMarkers.map((marker: HealthMarker, index: number) => (
+                <HealthMarkerCard 
+                  key={`abnormal-${index}`} 
+                  marker={marker} 
+                  type="abnormal" 
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        
+        {normalMarkers.length > 0 && (
+          <div>
+            <h3 className="text-xl font-semibold mb-4 flex items-center text-green-600">
+              <CheckCircle className="mr-2 h-5 w-5" />
+              Normal Markers
+            </h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {normalMarkers.map((marker: HealthMarker, index: number) => (
+                <HealthMarkerCard 
+                  key={`normal-${index}`} 
+                  marker={marker} 
+                  type="normal" 
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+interface MarkerSummaryCardProps {
+  count: number;
+  total: number;
+  label: string;
+  icon: React.ReactNode;
+  color: string;
+}
+
+const MarkerSummaryCard: React.FC<MarkerSummaryCardProps> = ({ 
+  count, 
+  total, 
+  label, 
+  icon, 
+  color 
+}) => {
+  const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+  
+  return (
+    <Card className={`border-2 ${color}`}>
+      <CardContent className="p-4">
+        <div className="flex justify-between items-center mb-2">
+          <div className="font-semibold">{label}</div>
+          {icon}
+        </div>
+        <div className="text-3xl font-bold mb-2">{count}</div>
+        <Progress value={percentage} className="h-2 mb-1" />
+        <div className="text-xs text-muted-foreground">{percentage}% of markers</div>
+      </CardContent>
+    </Card>
+  );
+};
+
+interface HealthMarkerCardProps {
+  marker: HealthMarker;
+  type: 'critical' | 'abnormal' | 'normal';
+}
+
+const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => {
+  const colorMap = {
+    critical: 'border-red-200 bg-red-50',
+    abnormal: 'border-yellow-200 bg-yellow-50',
+    normal: 'border-green-200 bg-green-50'
+  };
+  
+  const badgeMap = {
+    critical: 'bg-red-100 text-red-800 hover:bg-red-100',
+    abnormal: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100',
+    normal: 'bg-green-100 text-green-800 hover:bg-green-100'
+  };
+  
+  const iconMap = {
+    critical: <AlertCircle className="h-5 w-5 text-red-600" />,
+    abnormal: <AlertTriangle className="h-5 w-5 text-yellow-600" />,
+    normal: <CheckCircle className="h-5 w-5 text-green-600" />
+  };
+
+  return (
+    <Card className={`border ${colorMap[type]}`}>
+      <CardHeader className="pb-2">
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-lg">{marker.name}</CardTitle>
+            <CardDescription className="flex items-center mt-1">
+              <span className="font-medium">{marker.value}</span>
+              {marker.unit && <span className="ml-1 text-muted-foreground">{marker.unit}</span>}
+              
+              {marker.percentageFromRange !== undefined && (
+                <span className="ml-2 text-xs">
+                  ({marker.percentageFromRange > 0 ? '+' : ''}{marker.percentageFromRange}% from normal range)
+                </span>
+              )}
+            </CardDescription>
+          </div>
+          <Badge variant="outline" className={badgeMap[type]}>
+            {type.charAt(0).toUpperCase() + type.slice(1)}
+          </Badge>
+        </div>
+      </CardHeader>
+      
+      <CardContent>
+        <p className="text-sm mb-3">{marker.description}</p>
+        
+        {marker.recommendations.length > 0 && (
           <>
-            <MarkerSummary 
-              critical={analysis.summary.critical} 
-              abnormal={analysis.summary.abnormal} 
-              normal={analysis.summary.normal} 
-            />
-            
-            <CardContent className="p-6">
-              <h3 className="text-lg font-medium mb-4">Detailed Analysis</h3>
-              
-              {/* Critical Markers Section */}
-              {analysis.criticalMarkers.length > 0 && (
-                <div className="mb-8">
-                  <h4 className="font-medium flex items-center text-red-500 mb-3">
-                    <AlertTriangle className="mr-2 h-4 w-4" />
-                    Critical Markers
-                  </h4>
-                  
-                  {analysis.criticalMarkers.map((marker, index) => (
-                    <HealthMarkerCard key={index} marker={marker} type="critical" />
-                  ))}
-                </div>
-              )}
-              
-              {/* Abnormal Markers Section */}
-              {analysis.abnormalMarkers.length > 0 && (
-                <div className="mb-8">
-                  <h4 className="font-medium flex items-center text-amber-500 mb-3">
-                    <AlertCircle className="mr-2 h-4 w-4" />
-                    Abnormal Markers
-                  </h4>
-                  
-                  {analysis.abnormalMarkers.slice(0, showAllAbnormal ? analysis.abnormalMarkers.length : 1).map((marker, index) => (
-                    <HealthMarkerCard key={index} marker={marker} type="abnormal" />
-                  ))}
-                  
-                  {analysis.abnormalMarkers.length > 1 && !showAllAbnormal && (
-                    <Button 
-                      variant="link" 
-                      onClick={() => setShowAllAbnormal(true)}
-                      className="text-primary hover:text-primary-dark text-sm font-medium flex items-center mt-2"
-                    >
-                      <span>Show {analysis.abnormalMarkers.length - 1} more abnormal markers</span>
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              )}
-              
-              {/* Normal Markers (Collapsed by default) */}
-              {analysis.normalMarkers.length > 0 && (
-                <Accordion type="single" collapsible>
-                  <AccordionItem value="normal-markers">
-                    <AccordionTrigger className="w-full text-left p-4 bg-neutral-100 rounded-lg flex justify-between items-center hover:bg-neutral-200 transition">
-                      <span className="font-medium flex items-center text-neutral-700">
-                        <CheckCircle2 className="text-green-500 mr-2 h-4 w-4" />
-                        Normal Markers ({analysis.normalMarkers.length})
-                      </span>
-                    </AccordionTrigger>
-                    <AccordionContent className="pt-4">
-                      {analysis.normalMarkers.map((marker, index) => (
-                        <HealthMarkerCard key={index} marker={marker} type="normal" />
-                      ))}
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              )}
-            </CardContent>
+            <Separator className="mb-3" />
+            <div className="text-sm">
+              <p className="font-medium mb-2">Recommendations:</p>
+              <ul className="list-disc pl-4 space-y-1">
+                {marker.recommendations.map((rec: string, index: number) => (
+                  <li key={index}>{rec}</li>
+                ))}
+              </ul>
+            </div>
           </>
         )}
-      </Card>
-    </section>
+      </CardContent>
+    </Card>
+  );
+};
+
+const AnalysisLoadingState: React.FC = () => {
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold mb-4">Analyzing Your Health Data</h2>
+      <p className="text-muted-foreground mb-6">
+        Please wait while our AI analyzes your health report...
+      </p>
+      
+      <div className="grid grid-cols-3 gap-4 mb-8">
+        {[1, 2, 3].map((i) => (
+          <Card key={i} className="border">
+            <CardContent className="p-4">
+              <Skeleton className="h-4 w-20 mb-2" />
+              <Skeleton className="h-8 w-12 mb-2" />
+              <Skeleton className="h-2 w-full mb-1" />
+              <Skeleton className="h-3 w-16" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      
+      <div className="space-y-6">
+        {[1, 2].map((section) => (
+          <div key={section}>
+            <Skeleton className="h-6 w-40 mb-4" />
+            <div className="grid md:grid-cols-2 gap-4">
+              {[1, 2].map((card) => (
+                <Card key={`${section}-${card}`} className="border">
+                  <CardHeader className="pb-2">
+                    <div className="flex justify-between">
+                      <div>
+                        <Skeleton className="h-5 w-32 mb-2" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                      <Skeleton className="h-6 w-16" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-3/4 mb-4" />
+                    <Separator className="mb-4" />
+                    <Skeleton className="h-4 w-32 mb-2" />
+                    <Skeleton className="h-3 w-full mb-1" />
+                    <Skeleton className="h-3 w-full mb-1" />
+                    <Skeleton className="h-3 w-4/5" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };
 

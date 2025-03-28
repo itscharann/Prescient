@@ -1,165 +1,231 @@
-import React, { useState, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import React, { useCallback, useState } from 'react';
 import { FileWithPreview } from '@/lib/types';
-import { UploadCloud, X, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Trash2, Upload, FileText, X, Check, AlertCircle } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 interface FileUploadProps {
   accept?: string;
   maxSize?: number;
-  onFileChange: (file: File | null) => void;
+  onFileChange: (file: FileWithPreview | null) => void;
   file: FileWithPreview | null;
 }
 
 export const FileUpload: React.FC<FileUploadProps> = ({
-  accept = ".pdf",
-  maxSize = 10 * 1024 * 1024, // 10MB default
+  accept = '*',
+  maxSize = 5 * 1024 * 1024, // 5MB
   onFileChange,
   file
 }) => {
   const [isDragging, setIsDragging] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [showProgress, setShowProgress] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number>(0);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  const handleDrag = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    setIsDragging(true);
+    e.stopPropagation();
+    
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setIsDragging(true);
+    } else if (e.type === 'dragleave') {
+      setIsDragging(false);
+    }
+  }, []);
+  
+  const validateAndProcessFile = (file: File) => {
+    // Reset error state
+    setError(null);
+    
+    // Check file size
+    if (file.size > maxSize) {
+      setError(`File size exceeds the maximum allowed size (${Math.round(maxSize / (1024 * 1024))}MB)`);
+      return null;
+    }
+    
+    // Check file type if accept is specified
+    if (accept !== '*') {
+      const fileType = file.type;
+      const acceptTypes = accept.split(',').map(type => type.trim());
+      
+      if (!acceptTypes.some(type => {
+        if (type.startsWith('.')) {
+          // Check file extension
+          return file.name.toLowerCase().endsWith(type.toLowerCase());
+        } else {
+          // Check MIME type
+          return fileType === type || 
+            (type.endsWith('/*') && fileType.startsWith(type.replace('*', '')));
+        }
+      })) {
+        setError(`Invalid file type. Accepted formats: ${accept}`);
+        return null;
+      }
+    }
+    
+    // Create a URL for the file preview
+    const fileWithPreview = Object.assign(file, {
+      preview: URL.createObjectURL(file)
+    }) as FileWithPreview;
+    
+    // Simulate upload progress
+    simulateUploadProgress(file);
+    
+    return fileWithPreview;
   };
-
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
+  
+  const simulateUploadProgress = (file: File) => {
+    setIsUploading(true);
+    setProgress(0);
+    
+    const totalTime = 1000; // 1 second
+    const interval = 50; // update every 50ms
+    const steps = totalTime / interval;
+    let currentStep = 0;
+    
+    const progressInterval = setInterval(() => {
+      currentStep++;
+      const nextProgress = Math.min(Math.round((currentStep / steps) * 100), 100);
+      setProgress(nextProgress);
+      
+      if (currentStep >= steps) {
+        clearInterval(progressInterval);
+        setIsUploading(false);
+      }
+    }, interval);
   };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  
+  const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     setIsDragging(false);
     
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      validateAndProcessFile(e.dataTransfer.files[0]);
+      const droppedFile = e.dataTransfer.files[0];
+      const fileWithPreview = validateAndProcessFile(droppedFile);
+      
+      if (fileWithPreview) {
+        onFileChange(fileWithPreview);
+      }
     }
-  };
-
+  }, [maxSize, accept, onFileChange]);
+  
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      validateAndProcessFile(e.target.files[0]);
-    }
-  };
-
-  const validateAndProcessFile = (file: File) => {
-    // Check file type
-    if (!file.type.includes('pdf')) {
-      alert('Please upload a PDF file.');
-      return;
-    }
-
-    // Check file size
-    if (file.size > maxSize) {
-      alert(`File size exceeds the maximum limit of ${maxSize / (1024 * 1024)}MB.`);
-      return;
-    }
-
-    // Show progress indicator
-    setShowProgress(true);
-    simulateUploadProgress(file);
-  };
-
-  const simulateUploadProgress = (file: File) => {
-    let progress = 0;
-    setUploadProgress(0);
-
-    const interval = setInterval(() => {
-      progress += 5;
-      setUploadProgress(progress);
+      const selectedFile = e.target.files[0];
+      const fileWithPreview = validateAndProcessFile(selectedFile);
       
-      if (progress >= 100) {
-        clearInterval(interval);
-        setTimeout(() => {
-          setShowProgress(false);
-          
-          // Create a file with preview for display
-          const fileWithPreview = file as FileWithPreview;
-          fileWithPreview.preview = URL.createObjectURL(file);
-          
-          onFileChange(fileWithPreview);
-        }, 500);
+      if (fileWithPreview) {
+        onFileChange(fileWithPreview);
       }
-    }, 50);
-  };
-
-  const handleRemoveFile = () => {
-    onFileChange(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      
+      // Reset the input
+      e.target.value = '';
     }
   };
-
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return bytes + ' bytes';
-    else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-    else return (bytes / 1048576).toFixed(1) + ' MB';
+  
+  const handleRemoveFile = () => {
+    if (file && file.preview) {
+      URL.revokeObjectURL(file.preview);
+    }
+    onFileChange(null);
+    setError(null);
   };
-
+  
   return (
-    <div className="mb-6">
-      <div 
-        className={`border-2 border-dashed ${isDragging ? 'border-primary' : 'border-primary-light'} rounded-lg p-8 ${file ? 'bg-white' : 'bg-primary-light/30 hover:bg-primary-light/50'} cursor-pointer transition`}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={() => !file && fileInputRef.current?.click()}
-      >
-        {!file && (
-          <>
-            <div className="flex flex-col items-center text-center">
-              <UploadCloud className="h-12 w-12 text-primary mb-4" />
-              <p className="text-neutral-700 mb-2">Drag and drop your medical records (PDF)</p>
-              <p className="text-neutral-500 text-sm">or</p>
-              
-              <Button variant="default" className="mt-4">
-                <UploadCloud className="mr-2 h-4 w-4" /> Upload Files
-              </Button>
-              <input 
-                type="file" 
-                ref={fileInputRef}
-                accept={accept} 
-                className="hidden" 
-                onChange={handleFileInputChange}
-              />
-            </div>
-          </>
-        )}
-      </div>
-      
-      {showProgress && (
-        <div className="mt-4">
-          <Progress value={uploadProgress} className="h-2.5 w-full" />
-          <p className="text-sm text-neutral-600 mt-2">
-            Uploading and processing... {uploadProgress}%
-          </p>
-        </div>
-      )}
-      
-      {file && (
-        <div className="mt-4 p-3 bg-primary-light rounded-lg flex items-center">
-          <div className="bg-primary rounded-full p-2 text-white mr-3">
-            <FileText className="h-4 w-4" />
-          </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-sm font-medium text-neutral-800 truncate">{file.name}</p>
-            <p className="text-xs text-neutral-600">{formatFileSize(file.size)}</p>
-          </div>
-          <button 
-            className="text-neutral-400 hover:text-destructive"
-            onClick={handleRemoveFile}
+    <div className="space-y-2">
+      {!file ? (
+        <>
+          <Card
+            className={`border-2 border-dashed cursor-pointer transition-colors ${
+              isDragging 
+                ? 'border-primary bg-primary/5' 
+                : 'border-muted-foreground/20 hover:border-primary/50'
+            }`}
+            onDragEnter={handleDrag}
+            onDragOver={handleDrag}
+            onDragLeave={handleDrag}
+            onDrop={handleDrop}
+            onClick={() => document.getElementById('file-upload')?.click()}
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+            <CardContent className="py-10 flex flex-col items-center justify-center space-y-2 text-center">
+              <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+              <div>
+                <p className="font-medium">
+                  Drag and drop your PDF file or click to browse
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Supports PDF files up to {Math.round(maxSize / (1024 * 1024))}MB
+                </p>
+              </div>
+              <input
+                id="file-upload"
+                type="file"
+                accept={accept}
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+            </CardContent>
+          </Card>
+          
+          {error && (
+            <div className="flex items-center text-red-600 text-sm mt-2 ml-1">
+              <AlertCircle className="h-4 w-4 mr-1" />
+              {error}
+            </div>
+          )}
+        </>
+      ) : (
+        <Card className="overflow-hidden">
+          <CardContent className="p-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-3">
+                <div className="bg-primary/10 p-2 rounded">
+                  <FileText className="h-6 w-6 text-primary" />
+                </div>
+                <div className="max-w-[200px]">
+                  <p className="font-medium text-sm truncate">{file.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {(file.size / 1024).toFixed(1)} KB
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex space-x-2">
+                {!isUploading ? (
+                  <>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveFile();
+                      }}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                    <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                      <Check className="h-4 w-4 text-green-600" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-xs text-muted-foreground">
+                    {progress}%
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {isUploading && (
+              <Progress 
+                value={progress} 
+                className="h-1 mt-3" 
+              />
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );
 };
-
-export default FileUpload;

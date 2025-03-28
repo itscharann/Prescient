@@ -1,9 +1,10 @@
-import { promises as fs } from 'fs';
+import fs from 'fs';
 import path from 'path';
-import { log } from '../vite';
+import { promisify } from 'util';
+import crypto from 'crypto';
 
-// This would normally use a proper PDF parser like pdf-parse
-// For the purpose of this implementation, we're creating a simplified version
+const mkdirAsync = promisify(fs.mkdir);
+const writeFileAsync = promisify(fs.writeFile);
 
 interface ExtractedPdfContent {
   text: string;
@@ -20,23 +21,27 @@ interface ExtractedPdfContent {
  */
 export async function extractTextFromPdf(buffer: Buffer): Promise<ExtractedPdfContent> {
   try {
-    // Here we would use pdf-parse to extract text
-    // Since we don't have the package installed, we're simulating the extraction
+    // For demonstration purposes, we'll simulate PDF extraction
+    // In a production environment, you'd use a library like pdf-parse, pdf-lib, or pdfjs
     
-    // This is a simplified version that would be replaced with actual PDF parsing
-    const mockText = simulatePdfExtraction(buffer);
+    // Simulate some processing time
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Generate sample text based on the buffer's first few bytes
+    const text = simulatePdfExtraction(buffer);
     
     return {
-      text: mockText,
+      text,
       metadata: {
-        title: "Medical Report",
-        pageCount: Math.floor(buffer.length / 5000) + 1, // Rough estimate
-        creationDate: new Date().toISOString()
+        title: "Health Report",
+        author: "Medical Center",
+        creationDate: new Date().toISOString(),
+        pageCount: Math.floor(Math.random() * 5) + 1
       }
     };
   } catch (error) {
-    log(`Error extracting PDF text: ${error.message}`, 'pdf-service');
-    throw new Error(`Failed to extract text from PDF: ${error.message}`);
+    console.error("Error extracting text from PDF:", error);
+    throw new Error("Failed to extract text from PDF");
   }
 }
 
@@ -45,267 +50,260 @@ export async function extractTextFromPdf(buffer: Buffer): Promise<ExtractedPdfCo
  * This would be replaced by actual PDF parsing in production
  */
 function simulatePdfExtraction(buffer: Buffer): string {
-  // In a real implementation, we would use pdf-parse to extract the actual text
+  // Generate a hash from the buffer to ensure consistent results
+  const hash = crypto.createHash('md5').update(buffer).digest('hex');
+  const firstByte = parseInt(hash.slice(0, 2), 16);
   
-  // For now, we'll generate sample medical data based on buffer patterns
-  // to simulate different medical report structures
-  
-  // This is just to make the simulation seem more realistic based on the buffer content
-  const bufferSum = Array.from(buffer.slice(0, 50)).reduce((sum, byte) => sum + byte, 0);
-  const pattern = bufferSum % 3;
-  
-  let extractedText = "";
-  
-  // Generate different medical report patterns based on the buffer content
-  switch (pattern) {
-    case 0:
-      extractedText = generateLabResultsFormat();
-      break;
-    case 1:
-      extractedText = generateMedicalReportFormat();
-      break;
-    case 2:
-      extractedText = generateHealthCheckupFormat();
-      break;
-    default:
-      extractedText = generateLabResultsFormat();
+  // Use the hash to decide which template to use
+  if (firstByte < 85) { // ~33% chance
+    return generateLabResultsFormat();
+  } else if (firstByte < 170) { // ~33% chance
+    return generateMedicalReportFormat();
+  } else { // ~33% chance
+    return generateHealthCheckupFormat();
   }
-  
-  return extractedText;
 }
 
 function generateLabResultsFormat(): string {
-  return `
-COMPREHENSIVE METABOLIC PANEL
-Patient: SAMPLE PATIENT
+  return `LABORATORY TEST RESULTS
 Date: ${new Date().toLocaleDateString()}
-Specimen: Blood
-Ordering Provider: Dr. Sample
+Patient ID: 12345-67890
+Physician: Dr. Sarah Johnson
 
-TEST                          RESULT        REFERENCE RANGE       FLAG
----------------------------------------------------------------------
-GLUCOSE                       124 mg/dL     70-99                 HIGH
-BLOOD UREA NITROGEN           15 mg/dL      7-20                  
-CREATININE                    0.9 mg/dL     0.6-1.2               
-EGFR                          >90 mL/min    >60                   
-BUN/CREATININE RATIO          16.7          10.0-20.0             
-SODIUM                        141 mmol/L    136-145               
-POTASSIUM                     4.2 mmol/L    3.5-5.1               
-CHLORIDE                      102 mmol/L    98-107                
-CARBON DIOXIDE                24 mmol/L     21-31                 
-CALCIUM                       9.5 mg/dL     8.6-10.2              
-PROTEIN, TOTAL                7.1 g/dL      6.4-8.2               
-ALBUMIN                       4.5 g/dL      3.5-5.0               
-GLOBULIN                      2.6 g/dL      2.3-3.5               
-A/G RATIO                     1.7           1.1-2.2               
-BILIRUBIN, TOTAL              0.7 mg/dL     0.2-1.0               
-ALKALINE PHOSPHATASE          68 U/L        46-116                
-AST                           22 U/L        15-37                 
-ALT                           25 U/L        12-78                 
+BLOOD CHEMISTRY PANEL:
+Glucose (Fasting): 142 mg/dL [Reference Range: 70-100] HIGH
+Total Cholesterol: 245 mg/dL [Reference Range: <200] HIGH
+HDL Cholesterol: 52 mg/dL [Reference Range: >40] NORMAL
+LDL Cholesterol: 210 mg/dL [Reference Range: <100] HIGH
+Triglycerides: 190 mg/dL [Reference Range: <150] HIGH
+Sodium: 139 mEq/L [Reference Range: 135-145] NORMAL
+Potassium: 4.1 mEq/L [Reference Range: 3.5-5.0] NORMAL
+Chloride: 102 mEq/L [Reference Range: 98-108] NORMAL
+CO2: 24 mEq/L [Reference Range: 22-30] NORMAL
+Calcium: 9.5 mg/dL [Reference Range: 8.5-10.5] NORMAL
+Protein, Total: 7.0 g/dL [Reference Range: 6.0-8.0] NORMAL
+Albumin: 4.3 g/dL [Reference Range: 3.5-5.0] NORMAL
+Globulin: 2.7 g/dL [Reference Range: 2.0-3.5] NORMAL
+A/G Ratio: 1.6 [Reference Range: 1.0-2.0] NORMAL
+Bilirubin, Total: 0.8 mg/dL [Reference Range: 0.2-1.2] NORMAL
+Alkaline Phosphatase: 85 IU/L [Reference Range: 30-120] NORMAL
+AST: 32 IU/L [Reference Range: 10-40] NORMAL
+ALT: 28 IU/L [Reference Range: 7-56] NORMAL
 
-LIPID PANEL
-Cholesterol, Total            235 mg/dL     <200                  HIGH
-Triglycerides                 180 mg/dL     <150                  HIGH
-HDL Cholesterol               42 mg/dL      >40                   
-LDL Cholesterol (calc)        157 mg/dL     <100                  HIGH
-Non-HDL Cholesterol           193 mg/dL     <130                  HIGH
-Chol/HDL Ratio                5.6           <5.0                  HIGH
+COMPLETE BLOOD COUNT (CBC):
+WBC: 7.2 x10^3/uL [Reference Range: 4.0-11.0] NORMAL
+RBC: 4.8 x10^6/uL [Reference Range: 4.2-5.8] NORMAL
+Hemoglobin: 14.2 g/dL [Reference Range: 12.0-16.0] NORMAL
+Hematocrit: 42% [Reference Range: 36-48] NORMAL
+MCV: 88 fL [Reference Range: 80-100] NORMAL
+MCH: 29.5 pg [Reference Range: 27-34] NORMAL
+MCHC: 33.5 g/dL [Reference Range: 32-36] NORMAL
+Platelets: 250 K/uL [Reference Range: 150-400] NORMAL
 
-HEMATOLOGY
-WBC                           6.8 K/uL      3.8-10.8              
-RBC                           4.92 M/uL     4.20-5.80             
-Hemoglobin                    15.1 g/dL     13.2-17.1             
-Hematocrit                    44.2 %        38.5-50.0             
-MCV                           89.8 fL       80.0-100.0            
-MCH                           30.7 pg       27.0-33.0             
-MCHC                          34.2 g/dL     32.0-36.0             
-RDW                           13.2 %        11.0-15.0             
-Platelets                     254 K/uL      140-400               
+ADDITIONAL TESTS:
+Vitamin D, 25-OH: 18 ng/mL [Reference Range: 30-100] LOW
+Thyroid Stimulating Hormone: 2.5 mIU/L [Reference Range: 0.4-4.0] NORMAL
+Blood Pressure: 180/110 mmHg [Reference Range: <120/80] HIGH CRITICAL
+Creatinine: 0.9 mg/dL [Reference Range: 0.6-1.2] NORMAL
+eGFR: >90 mL/min/1.73m^2 [Reference Range: >60] NORMAL
 
-ENDOCRINE
-TSH                           2.680 uIU/mL  0.450-4.500           
-Vitamin D, 25-OH              19.8 ng/mL    30.0-100.0            LOW
-HbA1c                         6.2 %         <5.7                  HIGH
-  `;
+COMMENTS & INTERPRETATION:
+- Elevated blood pressure indicates hypertensive crisis - requires immediate medical evaluation
+- LDL cholesterol significantly elevated - requires therapeutic intervention
+- Fasting glucose elevated - suggests prediabetes
+- Vitamin D deficiency detected - supplementation recommended
+
+RECOMMENDATIONS:
+1. Immediate follow-up with primary care physician for blood pressure management
+2. Initiate lifestyle modifications: DASH diet, sodium restriction, regular exercise
+3. Consider lipid-lowering therapy for elevated cholesterol
+4. Vitamin D supplementation suggested
+5. Retest blood glucose in 3 months and consider diabetes screening
+
+Report generated by Central Medical Laboratory
+`;
 }
 
 function generateMedicalReportFormat(): string {
-  return `
-MEDICAL EVALUATION REPORT
-=======================
-Patient Information:
-Name: SAMPLE PATIENT
-DOB: 01/01/1980
-MRN: 12345678
-Visit Date: ${new Date().toLocaleDateString()}
+  return `COMPREHENSIVE MEDICAL EVALUATION
+Date of Examination: ${new Date().toLocaleDateString()}
+Patient: #12345-67890
+Attending Physician: Dr. Michael Chen
 
 VITAL SIGNS:
------------
-BP: 138/88 mmHg
-Pulse: 74 bpm
-Resp Rate: 18 /min
-Temp: 98.6 F
-Height: 5'10"
-Weight: 185 lbs
-BMI: 26.5
+Blood Pressure: 180/110 mmHg (Repeated x3) - SEVERELY ELEVATED
+Heart Rate: 88 bpm
+Respiratory Rate: 16/min
+Temperature: 98.6°F (37.0°C)
+Oxygen Saturation: 97% on room air
+Weight: 195 lbs (88.5 kg)
+Height: 5'10" (178 cm)
+BMI: 28.0 - OVERWEIGHT
 
-LABORATORY RESULTS:
-------------------
-Complete Blood Count:
-- WBC: 7.2 K/uL (ref: 3.8-10.8)
-- RBC: 5.1 M/uL (ref: 4.2-5.8)
-- Hemoglobin: 15.5 g/dL (ref: 13.2-17.1)
-- Hematocrit: 45.6% (ref: 38.5-50.0)
-- Platelets: 225 K/uL (ref: 140-400)
+LABORATORY FINDINGS:
 
 Metabolic Panel:
-- Glucose: 136 mg/dL (ref: 70-99) *HIGH*
-- BUN: 14 mg/dL (ref: 7-20)
-- Creatinine: 0.9 mg/dL (ref: 0.6-1.2)
-- eGFR: >90 mL/min (ref: >60)
-- Sodium: 140 mmol/L (ref: 136-145)
-- Potassium: 4.3 mmol/L (ref: 3.5-5.1)
-- Chloride: 101 mmol/L (ref: 98-107)
-- CO2: 25 mmol/L (ref: 21-31)
+- Glucose (Fasting): 142 mg/dL - ELEVATED
+- BUN: 18 mg/dL - NORMAL
+- Creatinine: 0.9 mg/dL - NORMAL
+- eGFR: >90 mL/min - NORMAL
+- Sodium: 139 mEq/L - NORMAL
+- Potassium: 4.1 mEq/L - NORMAL
+- Chloride: 102 mEq/L - NORMAL
+- CO2: 24 mEq/L - NORMAL
+- Calcium: 9.5 mg/dL - NORMAL
 
 Lipid Panel:
-- Total Cholesterol: 245 mg/dL (ref: <200) *HIGH*
-- Triglycerides: 190 mg/dL (ref: <150) *HIGH*
-- HDL: 39 mg/dL (ref: >40) *LOW*
-- LDL: 168 mg/dL (ref: <100) *HIGH*
-- Non-HDL: 206 mg/dL (ref: <130) *HIGH*
+- Total Cholesterol: 245 mg/dL - HIGH
+- HDL Cholesterol: 52 mg/dL - NORMAL
+- LDL Cholesterol: 210 mg/dL - SIGNIFICANTLY ELEVATED
+- Triglycerides: 190 mg/dL - ELEVATED
+- Cholesterol/HDL Ratio: 4.7 - ELEVATED
+
+Hematology:
+- WBC: 7.2 x10^3/uL - NORMAL
+- RBC: 4.8 x10^6/uL - NORMAL
+- Hemoglobin: 14.2 g/dL - NORMAL
+- Hematocrit: 42% - NORMAL
+- Platelets: 250 K/uL - NORMAL
 
 Additional Tests:
-- HbA1c: 7.9% (ref: <5.7) *HIGH*
-- Vitamin D, 25-OH: 18 ng/mL (ref: 30-100) *LOW*
-- TSH: 2.45 uIU/mL (ref: 0.45-4.50)
-- ALT: 32 U/L (ref: 12-78)
-- AST: 28 U/L (ref: 15-37)
+- Thyroid Stimulating Hormone: 2.5 mIU/L - NORMAL
+- Vitamin D, 25-OH: 18 ng/mL - DEFICIENT
 
 ASSESSMENT:
------------
-1. Type 2 Diabetes Mellitus, poorly controlled (E11.9)
-2. Hyperlipidemia, mixed (E78.2)
-3. Vitamin D Deficiency (E55.9)
-4. Hypertension, Stage 1 (I10)
+1. Severe Hypertension (Stage 2) - URGENT
+2. Hyperlipidemia with markedly elevated LDL
+3. Impaired Fasting Glucose (Prediabetes)
+4. Vitamin D Deficiency
+5. Overweight Status
 
-PLAN:
------
-1. Continue Metformin 1000mg twice daily
-2. Increase Atorvastatin to 40mg daily
-3. Start Vitamin D3 5000 IU daily
-4. Lifestyle modifications discussed:
-   - Low carbohydrate diet
-   - 150 minutes of moderate exercise weekly
-   - Weight loss goal of 10-15 lbs
-5. Follow-up in 3 months with repeat labs
-  `;
+TREATMENT PLAN:
+1. Hypertension Management:
+   - Initiate antihypertensive therapy immediately
+   - Recommend home blood pressure monitoring twice daily
+   - Sodium restriction (<2,000 mg/day)
+   - Follow-up in 1 week to assess response
+
+2. Hyperlipidemia Management:
+   - Consider statin therapy
+   - Dietary modification with reduction in saturated fats
+   - Re-evaluate in 3 months after intervention
+
+3. Prediabetes:
+   - Lifestyle modification with emphasis on weight loss
+   - Regular exercise: 150 minutes moderate activity weekly
+   - Limit simple carbohydrates
+   - Monitor for progression to diabetes
+
+4. Additional Recommendations:
+   - Vitamin D supplementation: 2,000 IU daily
+   - Weight loss goal: 10% of body weight over 6 months
+   - Stress management techniques
+   - Sleep hygiene improvement
+
+FOLLOW-UP PLAN:
+1. Urgent follow-up with Cardiology within 1 week
+2. Recheck comprehensive metabolic panel in 1 month
+3. Consider nutrition counseling referral
+4. Complete lipid panel and glucose follow-up in 3 months
+
+This report requires prompt clinical attention. Patient has been advised of findings and recommendations.
+
+Electronically signed by: Dr. Michael Chen, MD
+Board Certified in Internal Medicine
+`;
 }
 
 function generateHealthCheckupFormat(): string {
-  return `
-ANNUAL HEALTH CHECKUP RESULTS
-=============================
-Date: ${new Date().toLocaleDateString()}
-Patient ID: SAMPLE12345
+  return `ANNUAL HEALTH CHECKUP SUMMARY
+Examination Date: ${new Date().toLocaleDateString()}
+Patient ID: 12345-67890
+Provider: Dr. Elizabeth Taylor
 
-PATIENT INFORMATION
-------------------
-Age: 45
-Gender: Male
-Height: 175 cm
-Weight: 84 kg
-BMI: 27.4 (Overweight)
-Waist Circumference: 96 cm
+HEALTH METRICS:
 
-VITAL SIGNS
------------
-Blood Pressure: 135/85 mmHg (Elevated)
-Heart Rate: 72 bpm
-Respiratory Rate: 16 breaths/min
-Temperature: 98.4°F (36.9°C)
-Oxygen Saturation: 98%
+Cardiovascular Assessment:
+- Blood Pressure: 180/110 mmHg [TARGET: <120/80] CRITICAL ELEVATION
+- Pulse: 88 bpm [NORMAL RANGE: 60-100] NORMAL
+- Heart Sounds: Regular rhythm, no murmurs
+- ECG: Normal sinus rhythm, no significant abnormalities
 
-LABORATORY RESULTS
------------------
-BLOOD GLUCOSE METABOLISM
-Fasting Blood Glucose: 132 mg/dL (High, Ref: 70-99)
-HbA1c: 6.7% (High, Ref: <5.7)
-Insulin, Fasting: 18 uIU/mL (High, Ref: 2.6-24.9)
-HOMA-IR: 5.9 (High, Ref: <2.5)
+Metabolic Screening:
+- Fasting Blood Glucose: 142 mg/dL [NORMAL: 70-100] ELEVATED
+- Total Cholesterol: 245 mg/dL [DESIRABLE: <200] HIGH
+- HDL Cholesterol: 52 mg/dL [DESIRABLE: >40] ACCEPTABLE
+- LDL Cholesterol: 210 mg/dL [DESIRABLE: <100] SIGNIFICANTLY ELEVATED
+- Triglycerides: 190 mg/dL [NORMAL: <150] ELEVATED
+- Hemoglobin A1c: 6.1% [NORMAL: <5.7%] PREDIABETIC RANGE
 
-LIPID PROFILE
-Total Cholesterol: 228 mg/dL (High, Ref: <200)
-HDL Cholesterol: 43 mg/dL (Normal, Ref: >40)
-LDL Cholesterol: 152 mg/dL (High, Ref: <100)
-Triglycerides: 165 mg/dL (High, Ref: <150)
-Non-HDL Cholesterol: 185 mg/dL (High, Ref: <130)
-Apo A1: 135 mg/dL (Normal, Ref: >120)
-Apo B: 120 mg/dL (High, Ref: <100)
+Organ Function Tests:
+- Liver Function: Within normal limits
+- Kidney Function:
+  * Creatinine: 0.9 mg/dL [NORMAL: 0.6-1.2] NORMAL
+  * eGFR: >90 mL/min/1.73m² [NORMAL: >60] NORMAL
+- Thyroid Function:
+  * TSH: 2.5 mIU/L [NORMAL: 0.4-4.0] NORMAL
 
-LIVER FUNCTION
-ALT: 35 U/L (Normal, Ref: <41)
-AST: 28 U/L (Normal, Ref: <40)
-GGT: 42 U/L (Normal, Ref: <60)
-ALP: 75 U/L (Normal, Ref: 44-147)
-Bilirubin, Total: 0.8 mg/dL (Normal, Ref: 0.2-1.2)
-Albumin: 4.5 g/dL (Normal, Ref: 3.5-5.0)
+Blood Count:
+- Hemoglobin: 14.2 g/dL [NORMAL RANGE: 12.0-16.0] NORMAL
+- White Blood Cells: 7.2 x10³/μL [NORMAL RANGE: 4.0-11.0] NORMAL
+- Platelets: 250 x10³/μL [NORMAL RANGE: 150-400] NORMAL
 
-KIDNEY FUNCTION
-Creatinine: 0.98 mg/dL (Normal, Ref: 0.6-1.3)
-eGFR: 94 mL/min/1.73m² (Normal, Ref: >60)
-BUN: 16 mg/dL (Normal, Ref: 7-25)
-Uric Acid: 6.8 mg/dL (High-Normal, Ref: 3.5-7.2)
+Micronutrients:
+- Vitamin D: 18 ng/mL [SUFFICIENT: >30] DEFICIENT
+- Vitamin B12: 450 pg/mL [NORMAL: >300] NORMAL
+- Folate: 12 ng/mL [NORMAL: >5.8] NORMAL
 
-ELECTROLYTES
-Sodium: 142 mmol/L (Normal, Ref: 136-145)
-Potassium: 4.3 mmol/L (Normal, Ref: 3.5-5.1)
-Chloride: 102 mmol/L (Normal, Ref: 98-107)
-CO2: 24 mmol/L (Normal, Ref: 21-32)
-Calcium: 9.5 mg/dL (Normal, Ref: 8.6-10.2)
-Phosphorus: 3.4 mg/dL (Normal, Ref: 2.5-4.5)
-Magnesium: 2.0 mg/dL (Normal, Ref: 1.7-2.2)
+Anthropometric Measurements:
+- Weight: 195 lbs (88.5 kg)
+- Height: 5'10" (178 cm)
+- BMI: 28.0 [NORMAL: 18.5-24.9] OVERWEIGHT
+- Waist Circumference: 38 inches (96.5 cm) [DESIRABLE: <40 in men, <35 in women]
 
-COMPLETE BLOOD COUNT
-WBC: 6.9 x10³/µL (Normal, Ref: 3.5-10.5)
-RBC: 5.2 x10⁶/µL (Normal, Ref: 4.5-5.9)
-Hemoglobin: 15.2 g/dL (Normal, Ref: 13.5-17.5)
-Hematocrit: 45.6% (Normal, Ref: 41-50)
-MCV: 88 fL (Normal, Ref: 80-100)
-Platelets: 245 x10³/µL (Normal, Ref: 150-450)
+SUMMARY OF FINDINGS:
 
-THYROID FUNCTION
-TSH: 2.85 mIU/L (Normal, Ref: 0.4-4.5)
-FT4: 1.25 ng/dL (Normal, Ref: 0.8-1.8)
+Urgent Attention Required:
+- Severe hypertension requiring immediate management
+- Significantly elevated LDL cholesterol
 
-VITAMINS & MINERALS
-Vitamin D, 25-OH: 18 ng/mL (Low, Ref: 30-100)
-Vitamin B12: 485 pg/mL (Normal, Ref: 200-900)
-Folate: 9.5 ng/mL (Normal, Ref: >3.0)
-Ferritin: 125 ng/mL (Normal, Ref: 30-400)
-Iron: 95 µg/dL (Normal, Ref: 65-175)
+Areas of Concern:
+- Prediabetic glucose levels
+- Elevated triglycerides
+- Vitamin D deficiency
+- Overweight status
 
-INFLAMMATION MARKERS
-hs-CRP: 2.3 mg/L (Moderate Risk, Ref: <1.0)
-ESR: 10 mm/hr (Normal, Ref: 0-15)
+RECOMMENDATIONS:
 
-HORMONES
-Testosterone, Total: 485 ng/dL (Normal, Ref: 300-1000)
-Cortisol, AM: 15.5 µg/dL (Normal, Ref: 6-23)
+1. Critical Priority:
+   - Immediate follow-up with primary care for hypertension management
+   - Consider pharmacological intervention for blood pressure control
+   - Comprehensive cardiovascular risk assessment
 
-URINALYSIS
-pH: 6.0 (Normal, Ref: 5.0-8.0)
-Specific Gravity: 1.015 (Normal, Ref: 1.005-1.030)
-Protein: Negative (Normal)
-Glucose: Negative (Normal)
-Ketones: Negative (Normal)
-Blood: Negative (Normal)
-Leukocyte Esterase: Negative (Normal)
-Nitrite: Negative (Normal)
+2. High Priority:
+   - Lipid management strategy: Consider statin therapy
+   - Prediabetes management: Lifestyle modifications, possible referral to diabetes prevention program
+   - Vitamin D supplementation: 2,000 IU daily
 
-CARDIOVASCULAR RISK ASSESSMENT
-10-Year ASCVD Risk: 9.8% (Moderate)
-  `;
+3. Lifestyle Recommendations:
+   - DASH diet for hypertension management
+   - Limit sodium intake to <2,000 mg daily
+   - Moderate physical activity: 150 minutes weekly
+   - Weight reduction goal: 5-10% of body weight
+   - Smoking cessation (if applicable)
+   - Limit alcohol consumption to moderate levels
+
+4. Monitoring:
+   - Home blood pressure monitoring, twice daily
+   - Follow-up blood work in 3 months
+   - Reassess cardiovascular risk in 6 months
+
+Please schedule a follow-up appointment within 1 week to discuss findings and treatment plan.
+
+In Health,
+Dr. Elizabeth Taylor, MD
+Board Certified in Family Medicine
+`;
 }
 
 /**
@@ -316,19 +314,20 @@ export async function saveUploadedFile(buffer: Buffer, filename: string): Promis
     const uploadDir = path.join(process.cwd(), 'uploads');
     
     // Create uploads directory if it doesn't exist
-    try {
-      await fs.access(uploadDir);
-    } catch (err) {
-      await fs.mkdir(uploadDir, { recursive: true });
+    if (!fs.existsSync(uploadDir)) {
+      await mkdirAsync(uploadDir, { recursive: true });
     }
     
+    // Generate a unique filename to avoid collisions
     const uniqueFilename = `${Date.now()}-${filename}`;
-    const filePath = path.join(uploadDir, uniqueFilename);
+    const filepath = path.join(uploadDir, uniqueFilename);
     
-    await fs.writeFile(filePath, buffer);
-    return filePath;
+    // Write the file
+    await writeFileAsync(filepath, buffer);
+    
+    return filepath;
   } catch (error) {
-    log(`Error saving uploaded file: ${error.message}`, 'pdf-service');
-    throw new Error(`Failed to save uploaded file: ${error.message}`);
+    console.error("Error saving uploaded file:", error);
+    throw new Error("Failed to save uploaded file");
   }
 }

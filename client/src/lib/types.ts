@@ -1,7 +1,34 @@
-import { HealthAnalysis, CommunityChannel } from "@shared/schema";
-
 export interface FileWithPreview extends File {
   preview?: string;
+}
+
+export interface HealthMarker {
+  name: string;
+  value: string;
+  unit?: string;
+  percentageFromRange?: number;
+  description: string;
+  recommendations: string[];
+  status: 'critical' | 'abnormal' | 'normal';
+}
+
+export interface HealthAnalysis {
+  summary: {
+    critical: number;
+    abnormal: number;
+    normal: number;
+  };
+  criticalMarkers: HealthMarker[];
+  abnormalMarkers: HealthMarker[];
+  normalMarkers: HealthMarker[];
+}
+
+export interface CommunityChannel {
+  name: string;
+  icon: string;
+  memberCount: number;
+  basedOn: string;
+  status: 'critical' | 'abnormal';
 }
 
 export interface UploadProps {

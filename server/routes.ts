@@ -2,7 +2,7 @@ import type { Express, Response, NextFunction, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { extractTextFromPdf, saveUploadedFile } from "./services/pdfService";
-import { analyzeHealthData } from "./services/geminiService";
+import { analyzeHealthData } from "./services/openaiService";
 import multer from "multer";
 import { log } from "./vite";
 

@@ -92,33 +92,37 @@ export default function HealthAnalysisApp() {
         </h1>
       </header>
 
-      <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-5 space-y-8">
-          <UploadSection 
-            onAnalyze={handleAnalyze} 
-            isAnalyzing={analysisMutation.isPending} 
-            file={file}
-            onFileChange={handleFileChange}
-          />
-          
-          {/* Add Community section on the left side when analysis exists */}
-          {analysis && (
-            <CommunitySection 
-              analysis={analysis} 
-              communities={communities} 
-            />
-          )}
-        </div>
-        
-        <div className="lg:col-span-7">
-          {(analysis || analysisMutation.isPending) && (
+      {/* Full-width upload section at the top */}
+      <div className="mb-8">
+        <UploadSection 
+          onAnalyze={handleAnalyze} 
+          isAnalyzing={analysisMutation.isPending} 
+          file={file}
+          onFileChange={handleFileChange}
+        />
+      </div>
+      
+      {/* Two-column layout for results and community */}
+      {(analysis || analysisMutation.isPending) && (
+        <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <ResultsSection 
               analysis={analysis} 
               isAnalyzing={analysisMutation.isPending} 
             />
-          )}
+          </div>
+          
+          <div className="lg:col-span-5 space-y-8">
+            {/* Only show community section when analysis exists */}
+            {analysis && (
+              <CommunitySection 
+                analysis={analysis} 
+                communities={communities} 
+              />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

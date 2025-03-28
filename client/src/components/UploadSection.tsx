@@ -24,49 +24,45 @@ const UploadSection: React.FC<UploadSectionProps> = ({
 
   return (
     <section>
-      <div className="bg-gray-50 text-gray-800 p-6 rounded-lg border border-gray-200 border-dashed">
-        <div className="grid md:grid-cols-12 gap-6 items-center">
-          <div className="md:col-span-5 text-left">
-            <div>
-              <p className="text-lg font-medium text-gray-700">
-                Your health, your control—securely store, access, and understand your medical history anytime.
-              </p>
-              <p className="text-base text-gray-600 mt-2">
-                Unlock predictive AI—personalized health insights at your fingertips
-              </p>
-            </div>
-          </div>
+      <div className="bg-gray-50 text-gray-800 p-8 rounded-lg border border-gray-200 border-dashed max-w-4xl mx-auto">
+        <div className="text-center mb-6">
+          <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Document</h2>
+          <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto">
+            Your health, your control—securely store, access, and understand your medical history anytime.
+            Unlock predictive AI—personalized health insights at your fingertips.
+          </p>
+        </div>
+        
+        <div className="max-w-md mx-auto">
+          <FileUpload
+            accept=".pdf"
+            maxSize={10 * 1024 * 1024} // 10MB
+            onFileChange={onFileChange}
+            file={file}
+          />
           
-          <div className="md:col-span-7">
-            <FileUpload
-              accept=".pdf"
-              maxSize={10 * 1024 * 1024} // 10MB
-              onFileChange={onFileChange}
-              file={file}
-            />
-            
-            {file && (
-              <div className="flex justify-center mt-4">
-                <Button 
-                  onClick={handleSubmit}
-                  disabled={isAnalyzing}
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full"
-                >
-                  {isAnalyzing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Analyzing...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="mr-2 h-4 w-4" />
-                      Analyze Health Data
-                    </>
-                  )}
-                </Button>
-              </div>
-            )}
-          </div>
+          {file && (
+            <div className="flex justify-center mt-6">
+              <Button 
+                onClick={handleSubmit}
+                disabled={isAnalyzing}
+                className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded-full"
+                size="lg"
+              >
+                {isAnalyzing ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Analyzing...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-5 w-5" />
+                    Analyze Health Data
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       

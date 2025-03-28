@@ -24,7 +24,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
     return null;
   }
 
-  const { summary, criticalMarkers, abnormalMarkers, normalMarkers } = analysis;
+  const { summary, criticalMarkers = [], abnormalMarkers = [], normalMarkers = [] } = analysis;
   const totalMarkers = summary.critical + summary.abnormal + summary.normal;
 
   return (

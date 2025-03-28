@@ -1,0 +1,39 @@
+Warning: validateDOMNesting(...): <div> cannot appear as a descendant of &lt;p&gt;.
+    at div
+    at p
+    at _c7 (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:92:12)
+    at div
+    at _c3 (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:45:12)
+    at div
+    at _c (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:20:11)
+    at TokenInfoCard (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/TokenInfoCard.tsx:44:26)
+    at div
+    at div
+    at div
+    at HealthAnalysisApp (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/HealthAnalysisApp.tsx:28:27)
+    at Route (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=003a6281:323:16)
+    at Switch (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=003a6281:379:17)
+    at Router
+    at QueryClientProvider (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=003a6281:2805:3)
+    at App
+at div
+at p
+at _c7 (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:92:12)
+at div
+at _c3 (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:45:12)
+at div
+at _c (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/ui/card.tsx:20:11)
+at TokenInfoCard (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/TokenInfoCard.tsx:44:26)
+at div
+at div
+at div
+at HealthAnalysisApp (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/src/components/HealthAnalysisApp.tsx:28:27)
+at Route (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=003a6281:323:16)
+at Switch (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=003a6281:379:17)
+at Router
+at QueryClientProvider (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=003a6281:2805:3)
+at App
+at t.value (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://d1ee264e-5335-47e1-bac5-e938687701b7-00-2e69bjhm4yc4z.pike.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400

@@ -58,34 +58,39 @@ export default function HealthAnalysisApp() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <header className="text-center mb-10">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 flex items-center justify-center">
+    <div className="container mx-auto px-4 py-6 max-w-7xl">
+      <header className="text-center mb-8">
+        <h1 className="text-3xl md:text-4xl font-bold mb-2 flex items-center justify-center">
           Less guessing, more living <span className="text-yellow-400 ml-2">✨</span>
         </h1>
       </header>
 
-      <div className="space-y-12">
-        <UploadSection 
-          onAnalyze={handleAnalyze} 
-          isAnalyzing={analysisMutation.isPending} 
-          file={file}
-          onFileChange={handleFileChange}
-        />
-        
-        {(analysis || analysisMutation.isPending) && (
-          <ResultsSection 
-            analysis={analysis} 
+      <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-5 space-y-8">
+          <UploadSection 
+            onAnalyze={handleAnalyze} 
             isAnalyzing={analysisMutation.isPending} 
+            file={file}
+            onFileChange={handleFileChange}
           />
-        )}
+          
+          {/* Add Community section on the left side when analysis exists */}
+          {analysis && (
+            <CommunitySection 
+              analysis={analysis} 
+              communities={communities} 
+            />
+          )}
+        </div>
         
-        {analysis && communities.length > 0 && (
-          <CommunitySection 
-            analysis={analysis} 
-            communities={communities} 
-          />
-        )}
+        <div className="lg:col-span-7">
+          {(analysis || analysisMutation.isPending) && (
+            <ResultsSection 
+              analysis={analysis} 
+              isAnalyzing={analysisMutation.isPending} 
+            />
+          )}
+        </div>
       </div>
     </div>
   );

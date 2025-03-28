@@ -1,0 +1,32 @@
+create a simple page similar to the screenshot that can accept health data and then an AI analyzes and gives predictive insights via 
+
+Upon a user adds the PDF, please run an PDF extractor to take key data from the PDF and run it to an AI prompt with all the data as per below: 
+
+the prompt that needs to get executed: 
+
+Analyze the provided health data with absolute precision, identifying all key abnormalities and highlighting critical areas that require immediate attention. Deliver only factual, data-backed insights—no speculation or assumptions. If data is insufficient or inconclusive, omit that point entirely. Prioritize clarity and accuracy, ensuring each finding is presented in a structured, objective-driven manner. Categorize abnormalities by severity, distinguishing critical markers from moderate deviations. Use clear visual indicators (e.g., red for high-risk, yellow for moderate concerns) to enhance readability. Focus on patterns, trends, and correlations that provide meaningful context without over-extrapolation. Ensure statistical and clinical relevance, filtering out noise or anomalies that lack significance Additionally, provide straightforward, evidence-based preventative care recommendations tailored to the identified abnormalities. These should be: Actionable – Clearly outline next steps based on proven medical guidelines. Targeted – Recommendations should directly address the abnormal markers without unnecessary generalizations. Concise & Practical – Prioritize interventions that are realistic and effective. The goal is to transform raw health data into a precise, meaningful, and actionable diagnostic summary, equipping users with clear next steps for proactive health management.
+
+Upon analysing data, for the answers please also implement colour coding for the results that is red for critical issues and yellow for abnormal markers which are slightly  please eloborate on the health analysis for Markers Requiring Attention based on severeity and cover all areas of the report that is critical and abnormal levels
+
+These should be: Actionable – Clearly outline next steps based on proven medical guidelines. Targeted – Recommendations should directly address the abnormal markers without unnecessary generalizations. Concise & Practical – Prioritize interventions that are realistic and effective. The goal is to transform raw health data into a precise, meaningful, and actionable diagnostic summary, equipping users with clear next steps for proactive health management.
+Keep the AI analysis answer very human TOne of voice and non AI dedutible
+Additionally, include a dynamic chat feature mock implementation:
+Placeholder text: "Chat with users similar to your report to gain knowledge, support, and insights showcase options based on Critical markers from the report
+
+Only offer channels for keywords relevant to critical & abnormal markers, categorized by their color code:
+
+Red channels for high-risk markers
+
+Yellow channels for moderate concerns
+
+Structure channels in a Reddit-style format:
+
+Example: r/<insert abnormal marker from research>
+
+E.g., r/HighCholesterol, r/LowPlateletCount, r/InflammationMarkers
+
+
+Context: this is to Enable community interaction where users can discuss shared health markers. Provide a support group section for engagement and experience sharing.
+
+
+Blurred chat previews in the background to indicate ongoing discussions ONLY for the CHAT BOX then add a button that says : Log In / Sign Up to join the conversation 

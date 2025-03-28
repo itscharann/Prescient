@@ -6,23 +6,73 @@ import * as pdfjs from 'pdfjs-dist';
 import { createWorker } from 'tesseract.js';
 import * as docx from 'docx';
 import * as xlsx from 'xlsx';
-
-// Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = require('pdfjs-dist/build/pdf.worker.entry');
 import { log } from "../vite";
 
-const mkdirAsync = promisify(fs.mkdir);
 const writeFileAsync = promisify(fs.writeFile);
+
+// Configure PDF.js worker
+if (typeof window === 'undefined') {
+  const pdfjsWorker = require('pdfjs-dist/build/pdf.worker.js');
+  pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+}
 
 interface ExtractedFileContent {
   text: string;
-  metadata?: {
-    type?: string;
-    title?: string;
-    author?: string;
-    creationDate?: string;
+  metadata: {
+    type: string;
     pageCount?: number;
   };
+}
+
+async function extractFromPdf(buffer: Buffer): Promise<ExtractedFileContent> {
+  try {
+    const data = new Uint8Array(buffer);
+    const loadingTask = pdfjs.getDocument({ data });
+    const pdf = await loadingTask.promise;
+
+    let text = '';
+    const maxPages = pdf.numPages;
+
+    for (let i = 1; i <= maxPages; i++) {
+      try {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map((item: any) => item.str).join(' ') + '\n';
+      } catch (pageError) {
+        log(`Error processing page ${i}: ${pageError.message}`, 'file-analysis');
+        continue; // Skip problematic pages instead of failing completely
+      }
+    }
+
+    return {
+      text: text.trim(),
+      metadata: { 
+        type: 'pdf',
+        pageCount: maxPages 
+      }
+    };
+  } catch (error: any) {
+    log(`PDF extraction error: ${error.message}`, 'file-analysis');
+    throw new Error(`PDF extraction failed: ${error.message}`);
+  }
+}
+
+async function extractFromImage(buffer: Buffer): Promise<ExtractedFileContent> {
+  const worker = await createWorker();
+  try {
+    await worker.loadLanguage('eng');
+    await worker.initialize('eng');
+    const { data: { text } } = await worker.recognize(buffer);
+    return { 
+      text, 
+      metadata: { type: 'image' } 
+    };
+  } catch (error: any) {
+    log(`Image extraction error: ${error.message}`, 'file-analysis');
+    throw new Error(`Image extraction failed: ${error.message}`);
+  } finally {
+    await worker.terminate();
+  }
 }
 
 /**
@@ -49,44 +99,6 @@ export async function extractTextFromFile(buffer: Buffer, mimetype: string): Pro
   } catch (error: any) {
     log(`Error extracting text from file: ${error.message}`, 'file-analysis');
     throw new Error(`Failed to extract text: ${error.message}`);
-  }
-}
-
-async function extractFromPdf(buffer: Buffer): Promise<ExtractedFileContent> {
-  try {
-    const data = new Uint8Array(buffer);
-    const loadingTask = await pdfjs.getDocument({ data }).promise;
-    const pdf = loadingTask;
-    let text = '';
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      text += content.items.map(item => item.str).join('');
-    }
-    return { text, metadata: { type: 'pdf', pageCount: pdf.numPages } };
-  } catch (error: any) {
-    log(`Error extracting text from PDF: ${error.message}`, 'file-analysis');
-    throw new Error(`Failed to extract text from PDF: ${error.message}`);
-  }
-}
-
-
-async function extractFromImage(buffer: Buffer): Promise<ExtractedFileContent> {
-  try {
-    const worker = createWorker({
-      logger: progress => {
-        console.log(`Tesseract progress: ${progress}`);
-      }
-    });
-    await worker.load();
-    await worker.loadLanguage('eng');
-    await worker.initialize('eng');
-    const { data: { text } } = await worker.recognize(buffer);
-    await worker.terminate();
-    return { text, metadata: { type: 'image' } };
-  } catch (error: any) {
-    log(`Error extracting text from image: ${error.message}`, 'file-analysis');
-    throw new Error(`Failed to extract text from image: ${error.message}`);
   }
 }
 
@@ -127,7 +139,7 @@ export async function saveUploadedFile(buffer: Buffer, filename: string): Promis
 
     // Create uploads directory if it doesn't exist
     if (!fs.existsSync(uploadDir)) {
-      await mkdirAsync(uploadDir, { recursive: true });
+      await promisify(fs.mkdir)(uploadDir, { recursive: true });
     }
 
     // Generate a unique filename to avoid collisions

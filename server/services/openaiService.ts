@@ -19,6 +19,7 @@ function processOpenAIResponse(analysisText: string): AnalysisResponse {
   } catch (error) {
     console.error("Failed to parse OpenAI response:", error);
     console.error("Raw response:", analysisText);
+    //Should ideally re-throw or handle the error more gracefully instead of using fallback.
     return generateFallbackResponse();
   }
 }
@@ -29,7 +30,7 @@ function processOpenAIResponse(analysisText: string): AnalysisResponse {
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
   try {
     console.log("Analyzing health data with OpenAI");
-    
+
     if (!process.env.OPENAI_API_KEY) {
       console.error("OpenAI API key not found");
       throw new Error("API key not configured");
@@ -112,12 +113,12 @@ ${healthData}
     });
 
     const analysisText = response.choices[0].message.content || "";
-    
+
     if (!analysisText) {
       console.error("Empty response from OpenAI");
       return generateFallbackResponse();
     }
-    
+
     console.log("Successfully received OpenAI response");
     return processOpenAIResponse(analysisText);
   } catch (error) {

@@ -1,13 +1,11 @@
+
 import OpenAI from "openai";
-import { Configuration, OpenAIApi } from "openai";
 import { HealthAnalysis, CommunityChannel } from "@shared/schema";
 import { log } from "../vite";
 
-const configuration = new Configuration({
+const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
-
-const openai = new OpenAIApi(configuration);
 
 export interface AnalysisResponse {
   analysis: HealthAnalysis;
@@ -16,7 +14,7 @@ export interface AnalysisResponse {
 
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
   try {
-    const completion = await openai.createChatCompletion({
+    const completion = await openai.chat.completions.create({
       model: "gpt-4",
       messages: [
         {
@@ -52,11 +50,11 @@ export async function analyzeHealthData(healthData: string): Promise<AnalysisRes
       ]
     });
 
-    if (!completion.data.choices[0].message?.content) {
+    if (!completion.choices[0].message?.content) {
       throw new Error("No analysis received from OpenAI");
     }
 
-    const analysis = JSON.parse(completion.data.choices[0].message.content);
+    const analysis = JSON.parse(completion.choices[0].message.content);
     log("Successfully received OpenAI response");
 
     return analysis;

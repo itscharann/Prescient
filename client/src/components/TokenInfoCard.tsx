@@ -67,7 +67,7 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
   React.useEffect(() => {
     const fetchTokenDetails = async () => {
       if (!tokenId) return;
-
+      
       setIsLoading(true);
       try {
         const response = await fetch(`/api/tokens/${tokenId}`);
@@ -229,17 +229,17 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
             <span className="font-medium text-gray-500">Token ID:</span>
             <span className="text-right font-mono bg-gray-100 p-1 rounded text-xs max-w-[70%] truncate">{tokenId}</span>
           </div>
-
+          
           <div className="flex justify-between">
             <span className="font-medium text-gray-500">Owner:</span>
             <span>{tokenDetails.owner}</span>
           </div>
-
+          
           <div className="flex justify-between">
             <span className="font-medium text-gray-500">Record Type:</span>
             <span>{tokenDetails.metadata.tokenType || 'Health Record'}</span>
           </div>
-
+          
           {tokenDetails.seiBlockchainRef && (
             <div className="flex justify-between items-start">
               <span className="font-medium text-gray-500">Contract:</span>
@@ -262,13 +262,13 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
         {showDetails && (
           <div className="mt-4 border rounded-md p-3 space-y-3 text-sm">
             <h4 className="font-semibold">Blockchain Details</h4>
-
+            
             <div className="space-y-1">
               <div className="flex justify-between">
                 <span className="text-gray-500">Data Hash:</span>
                 <span className="font-mono text-xs truncate max-w-[60%]">{tokenDetails.dataHash.substring(0, 14)}...</span>
               </div>
-
+              
               {tokenDetails.transactionDetails && (
                 <>
                   <div className="flex justify-between">
@@ -281,7 +281,7 @@ const TokenInfoCard: React.FC<TokenInfoCardProps> = ({ tokenId }) => {
                   </div>
                 </>
               )}
-
+              
               <div className="flex justify-between items-start">
                 <span className="text-gray-500">Access Control:</span>
                 <div className="text-right">

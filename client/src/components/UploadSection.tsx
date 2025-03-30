@@ -36,6 +36,21 @@ const UploadSection: React.FC<UploadSectionProps> = ({
         </div>
         
         <div className="max-w-md mx-auto">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-medium text-gray-700">Select health record</h3>
+            {file && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => onFileChange(null)} 
+                className="text-xs border-gray-300 text-gray-600 hover:bg-gray-50"
+              >
+                <ArrowUpFromLine className="mr-1 h-3 w-3" />
+                Fresh upload
+              </Button>
+            )}
+          </div>
+
           <FileUpload
             accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,*"
             maxSize={10 * 1024 * 1024} // 10MB

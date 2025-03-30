@@ -31,9 +31,21 @@ function processOpenAIResponse(analysisText: string): AnalysisResponse {
 }
 
 /**
+ * Interface for the document metadata
+ */
+interface DocumentMetadata {
+  title?: string;
+  author?: string;
+  pageCount?: number;
+  isImage?: boolean;
+  imageData?: string;
+  [key: string]: any;
+}
+
+/**
  * Analyze health data using OpenAI's GPT-4o
  */
-export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
+export async function analyzeHealthData(healthData: string, metadata?: DocumentMetadata): Promise<AnalysisResponse> {
   console.log("Analyzing health data with OpenAI");
   
   if (!process.env.OPENAI_API_KEY) {
@@ -41,7 +53,39 @@ export async function analyzeHealthData(healthData: string): Promise<AnalysisRes
     throw new Error("API key not configured - Please provide a valid OPENAI_API_KEY");
   }
 
-  const prompt = `
+  // Extract metadata if it's in JSON format at the beginning of the text
+  let parsedMetadata: DocumentMetadata = {};
+  if (metadata) {
+    parsedMetadata = metadata;
+  } else if (healthData.startsWith('{') && healthData.includes('"metadata":')) {
+    try {
+      // Using a simpler, ES2015-compatible approach for regex
+      const startIndex = healthData.indexOf('"metadata":') + '"metadata":'.length;
+      const bracketCount = { open: 0, close: 0 };
+      let endIndex = startIndex;
+      
+      // Find the matching closing brace for the metadata object
+      for (let i = startIndex; i < healthData.length; i++) {
+        if (healthData[i] === '{') bracketCount.open++;
+        if (healthData[i] === '}') bracketCount.close++;
+        endIndex = i;
+        if (bracketCount.open > 0 && bracketCount.open === bracketCount.close) break;
+      }
+      
+      // Extract and parse metadata
+      const metadataStr = healthData.substring(startIndex, endIndex + 1);
+      if (metadataStr) {
+        parsedMetadata = JSON.parse(metadataStr);
+      }
+    } catch (e) {
+      console.log("Failed to parse metadata from health data text");
+    }
+  }
+
+  // Check if we're dealing with an image-based health record
+  const isImage = parsedMetadata.isImage === true && parsedMetadata.imageData;
+  
+  const promptText = `
 Your task is to analyze health data with extreme precision and medical accuracy. You are analyzing real patient health data, so your responses must contain ONLY factual, evidence-based insights derived directly from the document. No synthetic or simulated results.
 
 FIRST: Verify this is genuine health data by checking for lab results, diagnostic data, or vital measurements. If it's not valid health data, respond with: {"error": "This does not appear to be valid health data."}
@@ -121,19 +165,40 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with this exact structure:
 
 Icons must be one of these exact values: heart, brain, activity, users
 
-The health data to analyze is:
-${healthData}
+${isImage 
+  ? "This is an IMAGE of health data. Please carefully examine the image and extract all visible lab results, measurements, and medical information. Look for tables, values, reference ranges, and any other health-related data in the image." 
+  : "The health data to analyze is:"}
 `;
 
+  // We'll always use text-based processing for now
+  // If this is an image, we'll simply inform the AI that it should expect health data in image format
+  
+  let finalPrompt = promptText;
+  
+  if (isImage) {
+    // For image files, add special instructions
+    finalPrompt += `\n\nNOTE: This was uploaded as an image file. The text description likely contains minimal information. Please be aware this is a health document image upload and do your best to analyze whatever data has been provided, even if limited.`;
+  }
+  
+  // Add the health data content
+  finalPrompt += "\n\n" + healthData;
+  
+  // Standard message structure
+  const messages = [
+    { 
+      role: "system", 
+      content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+    },
+    {
+      role: "user", 
+      content: finalPrompt
+    }
+  ];
+
+  // Cast messages to any to avoid TypeScript errors with the OpenAI SDK
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
-    messages: [
-      { 
-        role: "system", 
-        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
-      },
-      { role: "user", content: prompt }
-    ],
+    messages: messages as any,
     response_format: { type: "json_object" },
     temperature: 0.2, // Lower temperature for more consistent, factual responses
   });

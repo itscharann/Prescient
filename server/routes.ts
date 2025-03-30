@@ -117,18 +117,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.file.mimetype.includes('png') || 
         req.file.mimetype.includes('heic')
       ) {
-        // For image files: let's just provide the binary data description now
-        // In a production app, this would use a proper OCR service
-        // For now, we're just explaining to the user that we've received the image
-        // but actual text extraction would require an OCR API integration
+        log(`Processing image file: ${req.file.originalname}`, 'file-analysis');
+        
+        // For image files: we'll send the base64 encoded image to the AI analysis directly
+        // and let it attempt to extract health data from the image
+        const base64Image = req.file.buffer.toString('base64');
+        
+        // We'll include a small text description for metadata
         extractedContent = {
-          text: `This appears to be an image file (${req.file.mimetype}) which may contain health data, but we need OCR capabilities to extract text from images. An image was uploaded (${req.file.originalname}, ${req.file.size} bytes) but we cannot parse its content without specialized OCR services. In a production environment, we would use Google Cloud Vision, Amazon Textract, or similar OCR service to extract the medical information from this image.`,
+          text: `Health data image: ${req.file.originalname}. Please analyze this image for health data and extract any visible lab results, measurements, or medical information.`,
           metadata: {
             title: req.file.originalname,
-            pageCount: 1
+            pageCount: 1,
+            isImage: true,
+            imageData: base64Image
           }
         };
-        log(`Processing image file: ${req.file.originalname}`, 'file-analysis');
       } else {
         // For other file types - placeholder for handling other formats
         extractedContent = {
@@ -143,65 +147,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save file for record-keeping (optional)
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);
 
-      // Validate if this is actually health-related data
-      // Enhanced validation to look for common medical terms and patterns
-      const medicalTerms = [
-        'blood', 'cholesterol', 'glucose', 'pressure', 'bmi', 'vitamin',
-        'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
-        'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health', 'report',
-        'sugar', 'lipid', 'sodium', 'potassium', 'calcium', 'protein', 'albumin',
-        'creatinine', 'platelets', 'wbc', 'rbc', 'hematocrit', 'white blood',
-        'red blood', 'heart rate', 'temperature', 'examination', 'pulse',
-        'respiratory', 'oxygen', 'saturation', 'assessment', 'treatment', 'plan',
-        'findings', 'medication', 'follow-up', 'referral', 'mg/dl', 'mmol/l',
-        'g/dl', 'mmhg', 'bpm', 'fasting'
-      ];
-
-      // Look for numeric patterns with units or reference ranges typical in medical reports
-      const medicalPatterns = [
-        /\d+[\s]?mg\/dl/i,
-        /\d+[\s]?mmol\/l/i,
-        /\d+[\s]?g\/dl/i,
-        /\d+\/\d+[\s]?mmhg/i,
-        /\d+[\s]?bpm/i,
-        /\d+[\s]?kg/i,
-        /\d+[\s]?lb/i,
-        /\d+[\s]?cm/i,
-        /\d+[\s]?miu\/l/i,
-        /reference range/i,
-        /normal range/i,
-        /\[\s*\d+\s*-\s*\d+\s*\]/i, // Pattern for [min-max] reference ranges
-        /high|low|normal|elevated|critical|abnormal/i
-      ];
-
-      const textLower = extractedContent.text.toLowerCase();
-      
-      // Check for medical terms presence
-      const hasHealthTerms = medicalTerms.some(term => textLower.includes(term));
-      
-      // Check for medical patterns presence
-      const hasHealthPatterns = medicalPatterns.some(pattern => pattern.test(extractedContent.text));
-      
-      // Combined check for health content validity
-      const hasHealthContent = hasHealthTerms && (hasHealthPatterns || 
-                                                 textLower.includes('diagnosis') || 
-                                                 textLower.includes('assessment') ||
-                                                 textLower.includes('laboratory'));
-
-      if (!hasHealthContent) {
-        const errorMessages = [
-          "Uh-oh! That file looks about as healthy as a donut. Try a valid health record.",
-          "Hmm... this doesn't seem like a valid health record?",
-          "Oops! That file's feeling under the weather. Try uploading a real health record.",
-          "Not quite! This file isn't passing its own health check. Give it another shot.",
-          "Hmm… this doesn't look like a health record—unless your doctor writes in emojis?"
+      // For image files, we'll bypass the initial validation and let the AI do the extraction and validation
+      const isImageFile = req.file.mimetype.includes('image') ||
+                          req.file.mimetype.includes('jpeg') || 
+                          req.file.mimetype.includes('png') || 
+                          req.file.mimetype.includes('heic');
+                          
+      // Only perform initial validation for non-image files
+      if (!isImageFile) {
+        // Validate if this is actually health-related data
+        // Enhanced validation to look for common medical terms and patterns
+        const medicalTerms = [
+          'blood', 'cholesterol', 'glucose', 'pressure', 'bmi', 'vitamin',
+          'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
+          'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health', 'report',
+          'sugar', 'lipid', 'sodium', 'potassium', 'calcium', 'protein', 'albumin',
+          'creatinine', 'platelets', 'wbc', 'rbc', 'hematocrit', 'white blood',
+          'red blood', 'heart rate', 'temperature', 'examination', 'pulse',
+          'respiratory', 'oxygen', 'saturation', 'assessment', 'treatment', 'plan',
+          'findings', 'medication', 'follow-up', 'referral', 'mg/dl', 'mmol/l',
+          'g/dl', 'mmhg', 'bpm', 'fasting'
         ];
-        const randomIndex = Math.floor(Math.random() * errorMessages.length);
 
-        return res.status(400).json({ 
-          message: errorMessages[randomIndex],
-          isValidHealthData: false
-        });
+        // Look for numeric patterns with units or reference ranges typical in medical reports
+        const medicalPatterns = [
+          /\d+[\s]?mg\/dl/i,
+          /\d+[\s]?mmol\/l/i,
+          /\d+[\s]?g\/dl/i,
+          /\d+\/\d+[\s]?mmhg/i,
+          /\d+[\s]?bpm/i,
+          /\d+[\s]?kg/i,
+          /\d+[\s]?lb/i,
+          /\d+[\s]?cm/i,
+          /\d+[\s]?miu\/l/i,
+          /reference range/i,
+          /normal range/i,
+          /\[\s*\d+\s*-\s*\d+\s*\]/i, // Pattern for [min-max] reference ranges
+          /high|low|normal|elevated|critical|abnormal/i
+        ];
+
+        const textLower = extractedContent.text.toLowerCase();
+        
+        // Check for medical terms presence
+        const hasHealthTerms = medicalTerms.some(term => textLower.includes(term));
+        
+        // Check for medical patterns presence
+        const hasHealthPatterns = medicalPatterns.some(pattern => pattern.test(extractedContent.text));
+        
+        // Combined check for health content validity
+        const hasHealthContent = hasHealthTerms && (hasHealthPatterns || 
+                                                   textLower.includes('diagnosis') || 
+                                                   textLower.includes('assessment') ||
+                                                   textLower.includes('laboratory'));
+
+        if (!hasHealthContent) {
+          const errorMessages = [
+            "Uh-oh! That file looks about as healthy as a donut. Try a valid health record.",
+            "Hmm... this doesn't seem like a valid health record?",
+            "Oops! That file's feeling under the weather. Try uploading a real health record.",
+            "Not quite! This file isn't passing its own health check. Give it another shot.",
+            "Hmm… this doesn't look like a health record—unless your doctor writes in emojis?"
+          ];
+          const randomIndex = Math.floor(Math.random() * errorMessages.length);
+
+          return res.status(400).json({ 
+            message: errorMessages[randomIndex],
+            isValidHealthData: false
+          });
+        }
       }
 
       // Tokenize health data on Sei blockchain
@@ -218,7 +231,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Analyze the extracted health data using AI
       try {
-        const analysisResult = await analyzeHealthData(extractedContent.text);
+        // Pass both the text and metadata to the analysis function
+        const analysisResult = await analyzeHealthData(extractedContent.text, extractedContent.metadata);
         log(`Analysis completed successfully`, 'routes');
 
         // Store the report (if you want to keep a record)

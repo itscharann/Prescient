@@ -1,7 +1,7 @@
 import { FileWithPreview } from '@/lib/types';
 import { FileUpload } from '@/components/ui/file-upload';
 import { Button } from '@/components/ui/button';
-import { ArrowUpFromLine, FileText, Loader2, Upload } from 'lucide-react';
+import { ArrowUpFromLine, FileText, Loader2, Upload, RefreshCw } from 'lucide-react';
 
 interface UploadSectionProps {
   onAnalyze: (file: File) => void;
@@ -24,13 +24,27 @@ const UploadSection: React.FC<UploadSectionProps> = ({
 
   return (
     <section>
+      {/* Header with "Fresh Upload" button when results are showing */}
+      {(file || isAnalyzing) && (
+        <div className="flex justify-center mb-4">
+          <Button 
+            onClick={() => onFileChange(null)} 
+            variant="outline" 
+            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+          >
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Fresh Upload
+          </Button>
+        </div>
+      )}
+    
       <div className="bg-gray-50 text-gray-800 p-8 rounded-lg border border-gray-200 border-dashed max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Record</h2>
-          <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto">
+          <h2 className="text-xl font-semibold text-gray-800 text-center">Upload Your Health Record</h2>
+          <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto text-center">
             Your health, your control—securely store, access, and understand your medical history anytime.
           </p>
-          <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto font-medium">
+          <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto font-medium text-center">
             Unlock predictive AI—personalized health insights at your fingertips.
           </p>
         </div>

@@ -171,11 +171,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               <div className="h-14 w-14 bg-blue-100 rounded-full flex items-center justify-center mb-2">
                 <Upload className="h-7 w-7 text-blue-500" />
               </div>
-              <div>
-                <p className="font-medium text-gray-700">
+              <div className="text-center">
+                <p className="font-medium text-gray-700 text-center">
                   Drag and drop your health record here
                 </p>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 mt-1 text-center">
                   or <span className="text-blue-500 font-medium">browse records</span>
                 </p>
               </div>

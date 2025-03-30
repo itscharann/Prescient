@@ -117,10 +117,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.file.mimetype.includes('png') || 
         req.file.mimetype.includes('heic')
       ) {
-        // For image files, we'll use a placeholder with metadata
-        // In a real app, this would use OCR to extract text from images
+        // For image files: let's just provide the binary data description now
+        // In a production app, this would use a proper OCR service
+        // For now, we're just explaining to the user that we've received the image
+        // but actual text extraction would require an OCR API integration
         extractedContent = {
-          text: `Image file uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
+          text: `This appears to be an image file (${req.file.mimetype}) which may contain health data, but we need OCR capabilities to extract text from images. An image was uploaded (${req.file.originalname}, ${req.file.size} bytes) but we cannot parse its content without specialized OCR services. In a production environment, we would use Google Cloud Vision, Amazon Textract, or similar OCR service to extract the medical information from this image.`,
           metadata: {
             title: req.file.originalname,
             pageCount: 1

@@ -42,23 +42,32 @@ export async function analyzeHealthData(healthData: string): Promise<AnalysisRes
   }
 
   const prompt = `
-Analyze the provided health data with absolute precision, identifying all key abnormalities and highlighting critical areas that require immediate attention. Deliver only factual, data-backed insights—no speculation or assumptions. If data is insufficient or inconclusive, omit that point entirely.
+Your task is to analyze health data with extreme precision and medical accuracy. You are analyzing real patient health data, so your responses must contain ONLY factual, evidence-based insights derived directly from the document. No synthetic or simulated results.
 
-First, verify if this is valid health data by looking for medical test results, vital signs, lab values, or clinical assessments. If it's not health data, respond with: {"error": "This does not appear to be valid health data."}.
+FIRST: Verify this is genuine health data by checking for lab results, diagnostic data, or vital measurements. If it's not valid health data, respond with: {"error": "This does not appear to be valid health data."}
 
-If it IS valid health data, prioritize clarity and accuracy, ensuring each finding is presented in a structured, objective-driven manner. Categorize abnormalities by severity:
-- Critical markers (red): Values significantly outside normal range requiring immediate medical attention
-- Abnormal markers (yellow): Values outside normal range but not immediately life-threatening
-- Normal markers (green): Values within expected reference ranges
+If it IS valid health data:
 
-Focus on patterns, trends, and correlations that provide meaningful context without over-extrapolation. Ensure statistical and clinical relevance, filtering out noise or anomalies that lack significance.
+1. Extract every test marker/parameter mentioned in the data with its exact value and unit
+2. For each marker, determine its status by comparing against standard medical reference ranges:
+   - Critical (red): Values that pose immediate health risks (>50% deviation from normal range)
+   - Abnormal (yellow): Values outside normal range (25-50% deviation)
+   - Normal (green): Values within accepted reference ranges
 
-For each abnormal marker, provide straightforward, evidence-based preventative care recommendations that are:
-- Actionable – Clear next steps based on proven medical guidelines
-- Targeted – Directly addressing the specific abnormality without unnecessary generalizations
-- Concise & Practical – Realistic and effective interventions prioritized
+3. For each marker provide:
+   - Precise name as it appears in the document
+   - Exact value with original units
+   - Accurate percentageFromRange calculation based on clinical reference ranges 
+   - Evidence-based description of what this marker indicates
+   - For abnormal values, provide specific, clinically-validated recommendations
+   
+4. DO NOT add any markers that don't appear in the original data
+5. DO NOT invent values or modify the actual measurements
+6. If a marker is mentioned but its value is unclear, exclude it rather than guessing
 
-FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
+7. Suggest relevant health communities based ONLY on the actual abnormal markers found
+
+FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with this exact structure:
 {
   "analysis": {
     "summary": {
@@ -68,32 +77,32 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
     },
     "criticalMarkers": [
       {
-        "name": "<marker name>",
-        "value": "<value>",
+        "name": "<exact marker name from document>",
+        "value": "<exact value>",
         "unit": "<unit>",
-        "percentageFromRange": <percentage from normal range>,
-        "description": "<detailed, precise description of the issue and its health implications>",
-        "recommendations": ["<specific, evidence-based recommendation 1>", "<recommendation 2>", ...],
+        "percentageFromRange": <calculated percentage deviation>,
+        "description": "<evidence-based description of what this marker indicates>",
+        "recommendations": ["<specific medical recommendation 1>", "<recommendation 2>"],
         "status": "critical"
       }
     ],
     "abnormalMarkers": [
       {
-        "name": "<marker name>",
-        "value": "<value>",
+        "name": "<exact marker name from document>",
+        "value": "<exact value>",
         "unit": "<unit>",
-        "percentageFromRange": <percentage from normal range>,
-        "description": "<detailed, precise description of the issue and its health implications>",
-        "recommendations": ["<specific, evidence-based recommendation 1>", "<recommendation 2>", ...],
+        "percentageFromRange": <calculated percentage deviation>,
+        "description": "<evidence-based description of what this marker indicates>",
+        "recommendations": ["<specific medical recommendation 1>", "<recommendation 2>"],
         "status": "abnormal"
       }
     ],
     "normalMarkers": [
       {
-        "name": "<marker name>",
-        "value": "<value>",
+        "name": "<exact marker name from document>",
+        "value": "<exact value>",
         "unit": "<unit>",
-        "description": "<factual description without speculation>",
+        "description": "<factual description>",
         "recommendations": [],
         "status": "normal"
       }
@@ -101,29 +110,32 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
   },
   "communities": [
     {
-      "name": "<community name relevant to specific health condition>",
-      "icon": "<icon name>",
-      "memberCount": <member count>,
-      "basedOn": "<directly related health marker or condition>",
-      "status": "<critical or abnormal>"
+      "name": "<community name directly related to actual abnormal markers>",
+      "icon": "<icon name from allowed list>",
+      "memberCount": <realistic member count>,
+      "basedOn": "<specific marker or condition from the data>",
+      "status": "<critical or abnormal matching marker status>"
     }
   ]
 }
 
-Icons should be one of: heart, brain, activity, users
+Icons must be one of these exact values: heart, brain, activity, users
 
-The health data is:
+The health data to analyze is:
 ${healthData}
 `;
 
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
     messages: [
-      { role: "system", content: "You are a medical analysis AI that returns detailed health analysis in JSON format." },
+      { 
+        role: "system", 
+        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+      },
       { role: "user", content: prompt }
     ],
     response_format: { type: "json_object" },
-    temperature: 0.3,
+    temperature: 0.2, // Lower temperature for more consistent, factual responses
   });
 
   const analysisText = response.choices[0].message.content || "";

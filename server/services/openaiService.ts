@@ -15,11 +15,18 @@ export interface AnalysisResponse {
 function processOpenAIResponse(analysisText: string): AnalysisResponse {
   try {
     const parsedData = JSON.parse(analysisText);
+    
+    // Check if the response indicates this isn't valid health data
+    if (parsedData.error) {
+      console.error("OpenAI detected non-health data:", parsedData.error);
+      throw new Error("Invalid health data detected by AI analysis");
+    }
+    
     return parsedData as AnalysisResponse;
   } catch (error) {
     console.error("Failed to parse OpenAI response:", error);
     console.error("Raw response:", analysisText);
-    return generateFallbackResponse();
+    throw new Error("Failed to process health data analysis");
   }
 }
 
@@ -27,16 +34,29 @@ function processOpenAIResponse(analysisText: string): AnalysisResponse {
  * Analyze health data using OpenAI's GPT-4o
  */
 export async function analyzeHealthData(healthData: string): Promise<AnalysisResponse> {
-  try {
-    console.log("Analyzing health data with OpenAI");
-    
-    if (!process.env.OPENAI_API_KEY) {
-      console.error("OpenAI API key not found");
-      throw new Error("API key not configured");
-    }
+  console.log("Analyzing health data with OpenAI");
+  
+  if (!process.env.OPENAI_API_KEY) {
+    console.error("OpenAI API key not found");
+    throw new Error("API key not configured - Please provide a valid OPENAI_API_KEY");
+  }
 
-    const prompt = `
-You're an expert medical AI assistant analyzing patient health data. Based on the following health report, identify critical, abnormal, and normal markers, then recommend suitable community support groups.
+  const prompt = `
+Analyze the provided health data with absolute precision, identifying all key abnormalities and highlighting critical areas that require immediate attention. Deliver only factual, data-backed insights—no speculation or assumptions. If data is insufficient or inconclusive, omit that point entirely.
+
+First, verify if this is valid health data by looking for medical test results, vital signs, lab values, or clinical assessments. If it's not health data, respond with: {"error": "This does not appear to be valid health data."}.
+
+If it IS valid health data, prioritize clarity and accuracy, ensuring each finding is presented in a structured, objective-driven manner. Categorize abnormalities by severity:
+- Critical markers (red): Values significantly outside normal range requiring immediate medical attention
+- Abnormal markers (yellow): Values outside normal range but not immediately life-threatening
+- Normal markers (green): Values within expected reference ranges
+
+Focus on patterns, trends, and correlations that provide meaningful context without over-extrapolation. Ensure statistical and clinical relevance, filtering out noise or anomalies that lack significance.
+
+For each abnormal marker, provide straightforward, evidence-based preventative care recommendations that are:
+- Actionable – Clear next steps based on proven medical guidelines
+- Targeted – Directly addressing the specific abnormality without unnecessary generalizations
+- Concise & Practical – Realistic and effective interventions prioritized
 
 FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
 {
@@ -52,8 +72,8 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
         "value": "<value>",
         "unit": "<unit>",
         "percentageFromRange": <percentage from normal range>,
-        "description": "<description of the issue>",
-        "recommendations": ["<recommendation 1>", "<recommendation 2>", ...],
+        "description": "<detailed, precise description of the issue and its health implications>",
+        "recommendations": ["<specific, evidence-based recommendation 1>", "<recommendation 2>", ...],
         "status": "critical"
       }
     ],
@@ -63,8 +83,8 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
         "value": "<value>",
         "unit": "<unit>",
         "percentageFromRange": <percentage from normal range>,
-        "description": "<description of the issue>",
-        "recommendations": ["<recommendation 1>", "<recommendation 2>", ...],
+        "description": "<detailed, precise description of the issue and its health implications>",
+        "recommendations": ["<specific, evidence-based recommendation 1>", "<recommendation 2>", ...],
         "status": "abnormal"
       }
     ],
@@ -73,7 +93,7 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
         "name": "<marker name>",
         "value": "<value>",
         "unit": "<unit>",
-        "description": "<description>",
+        "description": "<factual description without speculation>",
         "recommendations": [],
         "status": "normal"
       }
@@ -81,10 +101,10 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
   },
   "communities": [
     {
-      "name": "<community name>",
+      "name": "<community name relevant to specific health condition>",
       "icon": "<icon name>",
       "memberCount": <member count>,
-      "basedOn": "<related health marker>",
+      "basedOn": "<directly related health marker or condition>",
       "status": "<critical or abnormal>"
     }
   ]
@@ -92,189 +112,29 @@ FORMAT YOUR RESPONSE AS A VALID JSON OBJECT with the following structure:
 
 Icons should be one of: heart, brain, activity, users
 
-For each marker:
-- Critical: Values far outside normal range requiring immediate attention
-- Abnormal: Values outside normal range but not immediately life-threatening
-- Normal: Values within expected ranges
-
 The health data is:
 ${healthData}
 `;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        { role: "system", content: "You are a medical analysis AI that returns detailed health analysis in JSON format." },
-        { role: "user", content: prompt }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-    });
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o",
+    messages: [
+      { role: "system", content: "You are a medical analysis AI that returns detailed health analysis in JSON format." },
+      { role: "user", content: prompt }
+    ],
+    response_format: { type: "json_object" },
+    temperature: 0.3,
+  });
 
-    const analysisText = response.choices[0].message.content || "";
-    
-    if (!analysisText) {
-      console.error("Empty response from OpenAI");
-      return generateFallbackResponse();
-    }
-    
-    console.log("Successfully received OpenAI response");
-    return processOpenAIResponse(analysisText);
-  } catch (error) {
-    console.error("Error analyzing health data with OpenAI:", error);
-    return generateFallbackResponse();
+  const analysisText = response.choices[0].message.content || "";
+  
+  if (!analysisText) {
+    console.error("Empty response from OpenAI");
+    throw new Error("Failed to get AI analysis results");
   }
+  
+  console.log("Successfully received OpenAI response");
+  return processOpenAIResponse(analysisText);
 }
 
-/**
- * Generate a fallback response for when the API call fails
- */
-function generateFallbackResponse(): AnalysisResponse {
-  const fallbackAnalysis: HealthAnalysis = {
-    summary: {
-      critical: 2,
-      abnormal: 3,
-      normal: 5
-    },
-    criticalMarkers: [
-      {
-        name: "Blood Pressure",
-        value: "180/110",
-        unit: "mmHg",
-        percentageFromRange: 50,
-        description: "Your blood pressure is significantly elevated, indicating hypertensive crisis.",
-        recommendations: [
-          "Seek immediate medical attention",
-          "Monitor blood pressure regularly",
-          "Follow a low-sodium diet"
-        ],
-        status: "critical"
-      },
-      {
-        name: "LDL Cholesterol",
-        value: "210",
-        unit: "mg/dL",
-        percentageFromRange: 75,
-        description: "Your LDL cholesterol is very high, increasing risk of heart disease.",
-        recommendations: [
-          "Consult with cardiologist",
-          "Consider medication therapy",
-          "Adopt a heart-healthy diet"
-        ],
-        status: "critical"
-      }
-    ],
-    abnormalMarkers: [
-      {
-        name: "Fasting Blood Glucose",
-        value: "142",
-        unit: "mg/dL",
-        percentageFromRange: 30,
-        description: "Your blood glucose is elevated, suggesting prediabetes.",
-        recommendations: [
-          "Schedule follow-up with doctor",
-          "Limit simple carbohydrates",
-          "Increase physical activity"
-        ],
-        status: "abnormal"
-      },
-      {
-        name: "Triglycerides",
-        value: "190",
-        unit: "mg/dL",
-        percentageFromRange: 25,
-        description: "Your triglyceride levels are above normal range.",
-        recommendations: [
-          "Reduce intake of refined foods",
-          "Limit alcohol consumption",
-          "Increase omega-3 fatty acids"
-        ],
-        status: "abnormal"
-      },
-      {
-        name: "Vitamin D",
-        value: "18",
-        unit: "ng/mL",
-        percentageFromRange: -40,
-        description: "Your vitamin D level is lower than recommended.",
-        recommendations: [
-          "Consider vitamin D supplementation",
-          "Increase sun exposure (15-20 minutes daily)",
-          "Consume more vitamin D rich foods"
-        ],
-        status: "abnormal"
-      }
-    ],
-    normalMarkers: [
-      {
-        name: "Hemoglobin",
-        value: "14.2",
-        unit: "g/dL",
-        description: "Your hemoglobin level is within normal range.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Thyroid Stimulating Hormone",
-        value: "2.5",
-        unit: "mIU/L",
-        description: "Your thyroid function appears normal.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Creatinine",
-        value: "0.9",
-        unit: "mg/dL",
-        description: "Your kidney function appears normal based on creatinine levels.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "HDL Cholesterol",
-        value: "52",
-        unit: "mg/dL",
-        description: "Your HDL (good) cholesterol is within healthy range.",
-        recommendations: [],
-        status: "normal"
-      },
-      {
-        name: "Platelets",
-        value: "250",
-        unit: "K/µL",
-        description: "Your platelet count is normal, indicating proper blood clotting function.",
-        recommendations: [],
-        status: "normal"
-      }
-    ]
-  };
-
-  const fallbackCommunities: CommunityChannel[] = [
-    {
-      name: "Heart Health Support",
-      icon: "heart",
-      memberCount: 15420,
-      basedOn: "high blood pressure and cholesterol levels",
-      status: "critical"
-    },
-    {
-      name: "Prediabetes Management",
-      icon: "activity",
-      memberCount: 8753,
-      basedOn: "elevated blood glucose levels",
-      status: "abnormal"
-    },
-    {
-      name: "Nutrition & Wellness",
-      icon: "users",
-      memberCount: 12645,
-      basedOn: "vitamin deficiency and triglyceride levels",
-      status: "abnormal"
-    }
-  ];
-
-  return {
-    analysis: fallbackAnalysis,
-    communities: fallbackCommunities
-  };
-}
+// No fallback responses - we want to use only real AI analysis

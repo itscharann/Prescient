@@ -142,24 +142,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);
 
       // Validate if this is actually health-related data
-      // Simple validation to look for common medical terms
+      // Enhanced validation to look for common medical terms and patterns
       const medicalTerms = [
         'blood', 'cholesterol', 'glucose', 'pressure', 'bmi', 'vitamin',
         'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
-        'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health'
+        'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health', 'report',
+        'sugar', 'lipid', 'sodium', 'potassium', 'calcium', 'protein', 'albumin',
+        'creatinine', 'platelets', 'wbc', 'rbc', 'hematocrit', 'white blood',
+        'red blood', 'heart rate', 'temperature', 'examination', 'pulse',
+        'respiratory', 'oxygen', 'saturation', 'assessment', 'treatment', 'plan',
+        'findings', 'medication', 'follow-up', 'referral', 'mg/dl', 'mmol/l',
+        'g/dl', 'mmhg', 'bpm', 'fasting'
+      ];
+
+      // Look for numeric patterns with units or reference ranges typical in medical reports
+      const medicalPatterns = [
+        /\d+[\s]?mg\/dl/i,
+        /\d+[\s]?mmol\/l/i,
+        /\d+[\s]?g\/dl/i,
+        /\d+\/\d+[\s]?mmhg/i,
+        /\d+[\s]?bpm/i,
+        /\d+[\s]?kg/i,
+        /\d+[\s]?lb/i,
+        /\d+[\s]?cm/i,
+        /\d+[\s]?miu\/l/i,
+        /reference range/i,
+        /normal range/i,
+        /\[\s*\d+\s*-\s*\d+\s*\]/i, // Pattern for [min-max] reference ranges
+        /high|low|normal|elevated|critical|abnormal/i
       ];
 
       const textLower = extractedContent.text.toLowerCase();
-      const hasHealthContent = medicalTerms.some(term => textLower.includes(term));
+      
+      // Check for medical terms presence
+      const hasHealthTerms = medicalTerms.some(term => textLower.includes(term));
+      
+      // Check for medical patterns presence
+      const hasHealthPatterns = medicalPatterns.some(pattern => pattern.test(extractedContent.text));
+      
+      // Combined check for health content validity
+      const hasHealthContent = hasHealthTerms && (hasHealthPatterns || 
+                                                 textLower.includes('diagnosis') || 
+                                                 textLower.includes('assessment') ||
+                                                 textLower.includes('laboratory'));
 
       if (!hasHealthContent) {
-        // Randomize error messages for invalid health data
         const errorMessages = [
-          "We need valid health records to provide accurate insights. Please try again.",
-          "Our AI is specifically designed to analyze health data. Please upload medical records.",
-          "For meaningful analysis, please upload actual health records.",
-          "We couldn't detect health data. Please upload medical records for analysis.",
-          "Our system works best with genuine health records. Please try uploading medical data."
+          "We need valid health records to provide accurate insights. Please try again with medical test results or reports.",
+          "Our AI is specifically designed to analyze health data. Please upload medical records containing test results.",
+          "For meaningful analysis, please upload actual health records with lab values or clinical assessments.",
+          "We couldn't detect health data in your upload. Please upload medical records for detailed analysis.",
+          "Our system works best with genuine health records containing medical data. Please try uploading clinical reports or lab results."
         ];
         const randomIndex = Math.floor(Math.random() * errorMessages.length);
 
@@ -181,20 +214,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       log(`Tokenized health data: ${token.tokenId}`, 'blockchain');
 
 
-      // Analyze the extracted health data
-      const analysisResult = await analyzeHealthData(extractedContent.text);
-      log(`Analysis completed successfully`, 'routes');
+      // Analyze the extracted health data using AI
+      try {
+        const analysisResult = await analyzeHealthData(extractedContent.text);
+        log(`Analysis completed successfully`, 'routes');
 
-      // Store the report (if you want to keep a record)
-      // We're using the in-memory storage for simplicity
-      // but in production you'd likely want to persist this to a database
+        // Store the report (if you want to keep a record)
+        // We're using the in-memory storage for simplicity
+        // but in production you'd likely want to persist this to a database
 
-      return res.json({
-        success: true,
-        analysis: analysisResult.analysis,
-        communities: analysisResult.communities,
-        token: token.tokenId // Include token ID in the response
-      });
+        return res.json({
+          success: true,
+          analysis: analysisResult.analysis,
+          communities: analysisResult.communities,
+          token: token.tokenId // Include token ID in the response
+        });
+      } catch (aiError: any) {
+        // Check if the error is indicating this isn't valid health data
+        if (aiError.message && (
+          aiError.message.includes("invalid health data") || 
+          aiError.message.includes("not valid health data")
+        )) {
+          log(`AI detected non-health data: ${aiError.message}`, 'routes');
+          return res.status(400).json({ 
+            message: "Our AI could not identify this as valid health data. Please upload medical records containing test results or clinical assessments.",
+            isValidHealthData: false
+          });
+        }
+        
+        // Check if it's an API key related error
+        if (aiError.message && aiError.message.includes("API key")) {
+          log(`OpenAI API key issue: ${aiError.message}`, 'routes');
+          throw new Error("Health analysis service unavailable. Please try again later.");
+        }
+        
+        // Otherwise, rethrow the error for the general handler
+        throw aiError;
+      }
     } catch (error: any) {
       const errorMessage = error.message || 'Unknown error occurred';
       log(`Error in file analysis: ${errorMessage}`, 'routes');

@@ -51,14 +51,14 @@ export default function HealthAnalysisApp() {
           if (data && !data.isValidHealthData) {
             toast({
               title: 'Not Health Data',
-              description: data.message || 'Uh-oh! That file looks about as healthy as a donut. Try a valid health record',
+              description: data.message || 'Please upload valid health records.',
               variant: 'destructive',
             });
           } else {
             // Other API errors with response data
             toast({
               title: 'Analysis Failed',
-              description: data.message || 'Oops! That file’s feeling under the weather. Try uploading a real health record',
+              description: data.message || 'Failed to analyze your health data. Please try again.',
               variant: 'destructive',
             });
           }
@@ -74,7 +74,7 @@ export default function HealthAnalysisApp() {
         // Generic errors (network issues, etc.)
         toast({
           title: 'Analysis Failed',
-          description: error.message || 'Not quite! This file isn't passing its own health check. Give it another shot',
+          description: error.message || 'Failed to analyze your health data. Please try again.',
           variant: 'destructive',
         });
       }

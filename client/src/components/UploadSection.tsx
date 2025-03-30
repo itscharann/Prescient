@@ -28,11 +28,10 @@ const UploadSection: React.FC<UploadSectionProps> = ({
         <div className="text-center mb-6">
           <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Record</h2>
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto">
-            Your health, your control. 
-            Securely store, access, and understand your medical history anytime.
+            Your health, your control—securely store, access, and understand your medical history anytime.
           </p>
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto font-medium">
-            Unlock predictive AI; personalized health insights at your fingertips.
+            Unlock predictive AI—personalized health insights at your fingertips.
           </p>
         </div>
         

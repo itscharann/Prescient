@@ -287,6 +287,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       const errorMessage = error.message || 'Unknown error occurred';
       log(`Error in file analysis: ${errorMessage}`, 'routes');
+      
+      // Check if this is an invalid health data error that wasn't caught earlier
+      if (errorMessage.includes("Invalid health data") || errorMessage.includes("not valid health data")) {
+        return res.status(400).json({ 
+          message: "Hmm, our AI is squinting at this file and can't seem to find any health data. Please try uploading a proper medical report instead.",
+          isValidHealthData: false
+        });
+      }
+      
       return res.status(500).json({ 
         message: 'Failed to process health data', 
         error: errorMessage 

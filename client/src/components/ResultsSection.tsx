@@ -111,6 +111,26 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
           </div>
         )}
       </div>
+      
+      {/* Waitlist Component */}
+      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row items-center justify-between">
+          <div className="mb-4 md:mb-0 md:mr-6">
+            <h3 className="text-xl font-semibold text-blue-800 mb-2">Unlock Your Complete Health Story</h3>
+            <p className="text-blue-700 max-w-2xl">
+              Sync your account to track your full health history, spot predictive markers, and uncover hidden trends; let's help you find root causes before they become problems.
+            </p>
+          </div>
+          <div>
+            <Button 
+              size="lg"
+              className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8"
+            >
+              Join the waitlist
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -369,6 +389,20 @@ const AnalysisLoadingState: React.FC = () => {
             </div>
           </div>
         ))}
+      </div>
+      
+      {/* Waitlist Component - Skeleton */}
+      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row items-center justify-between">
+          <div className="mb-4 md:mb-0 md:mr-6">
+            <Skeleton className="h-6 w-64 mb-3" />
+            <Skeleton className="h-4 w-full max-w-2xl mb-1" />
+            <Skeleton className="h-4 w-full max-w-xl" />
+          </div>
+          <div>
+            <Skeleton className="h-10 w-36 rounded-full" />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -147,7 +147,7 @@ export default function HealthAnalysisApp() {
           {/* Footer disclaimer */}
           <footer className="mt-12 py-4 border-t border-gray-200">
             <p className="text-center text-gray-500 text-sm">
-              Your health data is not stored. This is a simulated test result.
+              Your health data is not stored, just analyzed in the moment
             </p>
           </footer>
         </>

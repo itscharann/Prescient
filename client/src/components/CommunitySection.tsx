@@ -355,7 +355,9 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
           <h2 className="text-xl font-semibold">Community Support</h2>
         </div>
         
-        <h3 className="text-base font-medium mb-4">Join support channels related to your health markers</h3>
+        <h3 className="text-base font-medium mb-4">Like Reddit, but discussions built around your health markers with 12,000+ others to connect with.
+          
+          Join support channels that fit your health journey.</h3>
         
         <div className="flex flex-wrap gap-2 mb-6">
           {relevantChannelsState.map((channel) => (

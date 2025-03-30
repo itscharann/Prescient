@@ -170,30 +170,49 @@ ${isImage
   : "The health data to analyze is:"}
 `;
 
-  // We'll always use text-based processing for now
-  // If this is an image, we'll simply inform the AI that it should expect health data in image format
+  // Handle regular text data or image data differently
+  let messages;
   
-  let finalPrompt = promptText;
-  
-  if (isImage) {
-    // For image files, add special instructions
-    finalPrompt += `\n\nNOTE: This was uploaded as an image file. The text description likely contains minimal information. Please be aware this is a health document image upload and do your best to analyze whatever data has been provided, even if limited.`;
+  if (isImage && parsedMetadata.imageData) {
+    // For image files, we'll use multimodal capabilities of GPT-4o
+    const imageBase64 = parsedMetadata.imageData;
+    
+    messages = [
+      { 
+        role: "system", 
+        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You can analyze health data from both text and images. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+      },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: promptText + "\n\nThis is an IMAGE of health data. Please carefully examine all visible tables, values, reference ranges, and any health-related information shown in the image:" },
+          { 
+            type: "image_url", 
+            image_url: {
+              url: `data:image/${parsedMetadata.imageType || 'png'};base64,${imageBase64}`
+            }
+          }
+        ]
+      }
+    ];
+  } else {
+    // For text data, use regular text processing
+    let finalPrompt = promptText;
+    
+    // Add the health data content
+    finalPrompt += "\n\n" + healthData;
+    
+    messages = [
+      { 
+        role: "system", 
+        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+      },
+      {
+        role: "user", 
+        content: finalPrompt
+      }
+    ];
   }
-  
-  // Add the health data content
-  finalPrompt += "\n\n" + healthData;
-  
-  // Standard message structure
-  const messages = [
-    { 
-      role: "system", 
-      content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
-    },
-    {
-      role: "user", 
-      content: finalPrompt
-    }
-  ];
 
   // Cast messages to any to avoid TypeScript errors with the OpenAI SDK
   const response = await openai.chat.completions.create({

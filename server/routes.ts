@@ -219,11 +219,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         if (!hasHealthContent) {
           const errorMessages = [
-            "We couldn't detect health data in this file. Please upload a medical lab report or health record.",
-            "This doesn't appear to be a health record. Please upload a file containing medical test results.",
-            "No health data detected. Please ensure you're uploading a medical report with test results.",
-            "We need a valid medical report to analyze. Please upload a health record with lab results.",
-            "This file doesn't contain analyzable health data. Please upload a medical report with test metrics."
+            "Uh-oh! That file looks about as healthy as a donut. Try a valid health record.",
+            "Hmm... this doesn't seem like a valid health record?",
+            "Oops! That file's feeling under the weather. Try uploading a real health record.",
+            "Not quite! This file isn't passing its own health check. Give it another shot.",
+            "Hmm… this doesn't look like a health record—unless your doctor writes in emojis?"
           ];
           const randomIndex = Math.floor(Math.random() * errorMessages.length);
 
@@ -270,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         )) {
           log(`AI detected non-health data: ${aiError.message}`, 'routes');
           return res.status(400).json({ 
-            message: "Our analysis system couldn't identify medical data in this file. Please upload a standard lab report or health record containing test results and measurements.",
+            message: "Hmm, our AI is squinting at this file and can't seem to find any health data. Please try uploading a proper medical report instead.",
             isValidHealthData: false
           });
         }

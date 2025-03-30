@@ -116,6 +116,13 @@ export default function HealthAnalysisApp() {
       {/* Two-column layout for results and community */}
       {(analysis || analysisMutation.isPending) && (
         <>
+          {/* Display token info in a smaller format above both columns if available */}
+          {tokenId && analysis && (
+            <div className="mb-6 max-w-xl mx-auto">
+              <TokenInfoCard tokenId={tokenId} />
+            </div>
+          )}
+          
           <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <ResultsSection 
@@ -127,15 +134,10 @@ export default function HealthAnalysisApp() {
             <div className="lg:col-span-5 space-y-8">
               {/* Only show community section when analysis exists */}
               {analysis && (
-                <>
-                  <CommunitySection 
-                    analysis={analysis} 
-                    communities={communities} 
-                  />
-                  {tokenId && (
-                    <TokenInfoCard tokenId={tokenId} />
-                  )}
-                </>
+                <CommunitySection 
+                  analysis={analysis} 
+                  communities={communities} 
+                />
               )}
             </div>
           </div>

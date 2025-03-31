@@ -1,7 +1,7 @@
 import type { Express, Response, NextFunction, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { extractTextFromPdf, saveUploadedFile } from "./services/pdfService";
+import { extractTextFromPdf, saveUploadedFile, detectLanguageAndDirection } from "./services/pdfService";
 import { analyzeHealthData } from "./services/openaiService";
 import { tokenizeHealthData, getUserTokens, getTokenById, grantDataAccess, TokenType } from "./services/tokenService";
 import multer from "multer";
@@ -139,6 +139,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageType = 'bmp';
         }
         
+        // For images, we can't detect the language before analysis, but we can 
+        // infer information based on the filename and provide hints
+        let language = 'unknown';
+        let direction: 'ltr' | 'rtl' | 'auto' = 'ltr';
+
+        // Check filename for potential language hints
+        const filename = req.file.originalname.toLowerCase();
+        if (filename.includes('arabic') || filename.includes('عربي')) {
+          language = 'arabic';
+          direction = 'rtl';
+        } else if (filename.includes('hebrew') || filename.includes('עברית')) {
+          language = 'hebrew';
+          direction = 'rtl';
+        } else if (filename.includes('chinese') || filename.includes('中文')) {
+          language = 'chinese';
+        } else if (filename.includes('japanese') || filename.includes('日本語')) {
+          language = 'japanese';
+        } else if (filename.includes('korean') || filename.includes('한국어')) {
+          language = 'korean';
+        } else if (filename.includes('russian') || filename.includes('русский')) {
+          language = 'russian';
+        } else if (filename.includes('hindi') || filename.includes('हिन्दी')) {
+          language = 'hindi';
+        } else if (filename.includes('thai') || filename.includes('ไทย')) {
+          language = 'thai';
+        }
+
+        log(`Image file language hint from filename: ${language}, direction: ${direction}`, 'file-analysis');
+
         // We'll include a small text description for metadata
         extractedContent = {
           text: `Health data image: ${req.file.originalname}. Please analyze this image for health data and extract any visible lab results, measurements, or medical information.`,
@@ -147,18 +176,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
             pageCount: 1,
             isImage: true,
             imageType: imageType,
-            imageData: base64Image
+            imageData: base64Image,
+            language: language,
+            direction: direction
           }
         };
       } else {
-        // For other file types - placeholder for handling other formats
-        extractedContent = {
-          text: `File uploaded: ${req.file.originalname}. File type: ${req.file.mimetype}. Size: ${req.file.size} bytes.`,
-          metadata: {
-            title: req.file.originalname
+        // For other file types, use our text extraction and language detection
+        try {
+          // Extract text and metadata (with language detection)
+          extractedContent = await extractTextFromPdf(req.file.buffer);
+          
+          // Add additional metadata
+          extractedContent.metadata.title = extractedContent.metadata.title || req.file.originalname;
+          
+          log(`Processed file: ${req.file.originalname}, detected language: ${extractedContent.metadata.language || 'unknown'}`, 'file-analysis');
+        } catch (error) {
+          // If PDF extraction fails, use a basic text approach with language detection
+          let fileText = '';
+          
+          // Try to convert buffer to text, assuming UTF-8 encoding first
+          try {
+            fileText = req.file.buffer.toString('utf-8');
+          } catch (e) {
+            // If UTF-8 fails, try a more general approach
+            fileText = req.file.buffer.toString('latin1');
           }
-        };
-        log(`Processing generic file: ${req.file.originalname}`, 'file-analysis');
+          
+          const { language, direction } = detectLanguageAndDirection(fileText);
+          
+          extractedContent = {
+            text: fileText,
+            metadata: {
+              title: req.file.originalname,
+              language,
+              direction
+            }
+          };
+          
+          log(`Processing generic file: ${req.file.originalname}, detected language: ${language}`, 'file-analysis');
+        }
       }
 
       // Save file for record-keeping (optional)
@@ -173,8 +230,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Only perform initial validation for non-image files
       if (!isImageFile) {
         // Validate if this is actually health-related data
-        // Enhanced validation to look for common medical terms and patterns
+        // Enhanced validation to look for common medical terms and patterns in multiple languages
         const medicalTerms = [
+          // English terms
           'blood', 'cholesterol', 'glucose', 'pressure', 'bmi', 'vitamin',
           'hemoglobin', 'test', 'result', 'lab', 'diagnosis', 'thyroid', 'urine',
           'patient', 'doctor', 'hospital', 'clinic', 'medical', 'health', 'report',
@@ -183,11 +241,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
           'red blood', 'heart rate', 'temperature', 'examination', 'pulse',
           'respiratory', 'oxygen', 'saturation', 'assessment', 'treatment', 'plan',
           'findings', 'medication', 'follow-up', 'referral', 'mg/dl', 'mmol/l',
-          'g/dl', 'mmhg', 'bpm', 'fasting'
+          'g/dl', 'mmhg', 'bpm', 'fasting',
+          
+          // Spanish terms
+          'sangre', 'colesterol', 'glucosa', 'presión', 'vitamina', 'hemoglobina', 
+          'prueba', 'resultado', 'laboratorio', 'diagnóstico', 'tiroides', 'orina',
+          'paciente', 'médico', 'doctor', 'hospital', 'clínica', 'salud', 'informe',
+          
+          // French terms
+          'sang', 'cholestérol', 'glucose', 'pression', 'vitamine', 'hémoglobine',
+          'test', 'résultat', 'laboratoire', 'diagnostic', 'thyroïde', 'urine',
+          'patient', 'médecin', 'docteur', 'hôpital', 'clinique', 'santé', 'rapport',
+          
+          // German terms
+          'blut', 'cholesterin', 'glukose', 'druck', 'vitamin', 'hämoglobin',
+          'test', 'ergebnis', 'labor', 'diagnose', 'schilddrüse', 'urin',
+          'patient', 'arzt', 'doktor', 'krankenhaus', 'klinik', 'gesundheit', 'bericht',
+          
+          // Arabic terms (romanized)
+          'dam', 'cholesterol', 'sokkar', 'daght', 'vitamin', 'hemoglobin',
+          'taqrir', 'nateeja', 'mokhtar', 'tashkhis', 'daraqia', 'bol',
+          'mareed', 'tabib', 'doctoor', 'mustashfa', 'seha', 'taqrir',
+          
+          // Chinese terms (romanized)
+          'xue', 'gao', 'tang', 'ya', 'wei', 'xue hong', 
+          'jian cha', 'jie guo', 'shi yan', 'zhen duan', 'jian', 'niao',
+          'bing ren', 'yi sheng', 'yi yuan', 'bao gao',
+          
+          // Japanese terms (romanized)
+          'ketsueki', 'korusuterooru', 'gurukosu', 'atsu', 'bitamin', 'hemogurobin',
+          'kensa', 'kekka', 'rinshou', 'shindan', 'koujousen', 'nyou',
+          'kanja', 'ishi', 'byouin', 'kurinikku', 'kenkou', 'houkoku',
+          
+          // Russian terms (romanized)
+          'krov', 'kholesterin', 'glyukoza', 'davleniye', 'vitamin', 'gemoglobin',
+          'test', 'rezultat', 'laboratoriya', 'diagnoz', 'schitovidnaya', 'mocha',
+          'patsiyent', 'vrach', 'doktor', 'bolnitsa', 'klinika', 'zdorovye', 'otchet',
+          
+          // Hindi terms (romanized)
+          'rakt', 'kolesterol', 'glucose', 'dabaav', 'vitamin', 'hemoglobin',
+          'pareekshan', 'parinaam', 'prayogshala', 'nidan', 'thyroid', 'mutra',
+          'rogee', 'chikitsak', 'doctor', 'aspatal', 'clinic', 'swasthya', 'report'
         ];
 
         // Look for numeric patterns with units or reference ranges typical in medical reports
         const medicalPatterns = [
+          // Standard units
           /\d+[\s]?mg\/dl/i,
           /\d+[\s]?mmol\/l/i,
           /\d+[\s]?g\/dl/i,
@@ -197,10 +296,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
           /\d+[\s]?lb/i,
           /\d+[\s]?cm/i,
           /\d+[\s]?miu\/l/i,
+          /\d+[\s]?u\/l/i,
+          /\d+[\s]?ng\/ml/i,
+          /\d+[\s]?pg\/ml/i,
+          /\d+[\s]?mcg\/dl/i,
+          /\d+[\s]?pmol\/l/i,
+          /\d+[\s]?nmol\/l/i,
+          /\d+[\s]?meq\/l/i,
+          /\d+[\s]?mm\/h/i, // ESR unit
+          
+          // International unit variants
+          /\d+[\s]?мг\/дл/i, // Russian mg/dl
+          /\d+[\s]?ммоль\/л/i, // Russian mmol/l
+          /\d+[\s]?г\/дл/i, // Russian g/dl
+          /\d+[\s]?毫克\/分升/i, // Chinese mg/dl
+          /\d+[\s]?毫摩尔\/升/i, // Chinese mmol/l
+          /\d+[\s]?克\/分升/i, // Chinese g/dl
+          /\d+[\s]?マイクログラム\/デシリットル/i, // Japanese mcg/dl
+          
+          // Reference range patterns
           /reference range/i,
           /normal range/i,
-          /\[\s*\d+\s*-\s*\d+\s*\]/i, // Pattern for [min-max] reference ranges
-          /high|low|normal|elevated|critical|abnormal/i
+          /rango normal/i, // Spanish
+          /plage normale/i, // French 
+          /normbereich/i, // German
+          /范围正常/i, // Chinese
+          /基準範囲/i, // Japanese
+          /нормальный диапазон/i, // Russian
+          
+          // Range formats
+          /\[\s*\d+\s*-\s*\d+\s*\]/i, // [min-max]
+          /\(\s*\d+\s*-\s*\d+\s*\)/i, // (min-max)
+          /\d+\s*[-~]\s*\d+/i, // min-max or min~max
+          /\d+\s*[至到]\s*\d+/i, // Chinese range format
+          
+          // Result qualifiers in various languages
+          /high|low|normal|elevated|critical|abnormal/i, // English
+          /alto|bajo|normal|elevado|crítico|anormal/i, // Spanish
+          /haut|bas|normal|élevé|critique|anormal/i, // French
+          /hoch|niedrig|normal|erhöht|kritisch|abnormal/i, // German
+          /高|低|正常|升高|危急|异常/i, // Chinese simplified
+          /高い|低い|正常|上昇|臨界|異常/i, // Japanese
+          /высокий|низкий|нормальный|повышенный|критический|ненормальный/i, // Russian
+          /उच्च|कम|सामान्य|बढ़ा हुआ|नाजुक|असामान्य/i // Hindi
         ];
 
         const textLower = extractedContent.text.toLowerCase();
@@ -211,11 +349,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check for medical patterns presence
         const hasHealthPatterns = medicalPatterns.some(pattern => pattern.test(extractedContent.text));
         
-        // Combined check for health content validity
-        const hasHealthContent = hasHealthTerms && (hasHealthPatterns || 
-                                                   textLower.includes('diagnosis') || 
-                                                   textLower.includes('assessment') ||
-                                                   textLower.includes('laboratory'));
+        // Additional common medical document terms in multiple languages
+        const medicalDocTerms = [
+          // English
+          'diagnosis', 'assessment', 'laboratory', 'lab report', 'medical record',
+          // Spanish
+          'diagnóstico', 'evaluación', 'laboratorio', 'informe de laboratorio', 
+          // French
+          'diagnostic', 'évaluation', 'laboratoire', 'rapport de laboratoire',
+          // German
+          'diagnose', 'beurteilung', 'labor', 'laborbericht',
+          // Arabic (romanized)
+          'tashkhis', 'taqyim', 'mukhtar', 'taqrir mukhtar',
+          // Chinese (simplified)
+          '诊断', '评估', '实验室', '化验报告',
+          // Japanese
+          '診断', '評価', '検査室', '検査報告書',
+          // Russian
+          'диагноз', 'оценка', 'лаборатория', 'отчет лаборатории',
+          // Hindi (romanized)
+          'nidan', 'mulyankan', 'prayogshala', 'prayogshala report'
+        ];
+        
+        // Check for any of these key medical document terms
+        const hasDocTerms = medicalDocTerms.some(term => textLower.includes(term));
+        
+        // Combined check for health content validity - must have medical terms AND 
+        // either medical patterns OR key document terms
+        const hasHealthContent = hasHealthTerms && (hasHealthPatterns || hasDocTerms);
 
         if (!hasHealthContent) {
           const errorMessages = [

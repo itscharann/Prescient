@@ -39,6 +39,9 @@ interface DocumentMetadata {
   pageCount?: number;
   isImage?: boolean;
   imageData?: string;
+  language?: string;
+  direction?: 'ltr' | 'rtl' | 'auto';
+  imageType?: string;
   [key: string]: any;
 }
 
@@ -57,6 +60,7 @@ export async function analyzeHealthData(healthData: string, metadata?: DocumentM
   let parsedMetadata: DocumentMetadata = {};
   if (metadata) {
     parsedMetadata = metadata;
+    console.log(`Processing with metadata - Language: ${metadata.language || 'undetected'}, Direction: ${metadata.direction || 'ltr'}`);
   } else if (healthData.startsWith('{') && healthData.includes('"metadata":')) {
     try {
       // Using a simpler, ES2015-compatible approach for regex
@@ -85,8 +89,64 @@ export async function analyzeHealthData(healthData: string, metadata?: DocumentM
   // Check if we're dealing with an image-based health record
   const isImage = parsedMetadata.isImage === true && parsedMetadata.imageData;
   
+  // Add language-specific instructions based on detected metadata
+  let languageInstructions = '';
+  if (parsedMetadata.language && parsedMetadata.language !== 'english' && parsedMetadata.language !== 'unknown') {
+    // Basic instructions for all non-English languages
+    languageInstructions = `
+IMPORTANT: The document appears to be in ${parsedMetadata.language} language. 
+- Please carefully analyze the content despite the language difference
+- Focus on identifying numerical values and standard medical test names which may be similar across languages
+- Look for patterns in the document typical of medical reports regardless of language
+- Pay attention to the document structure, tables, and formatted data
+- Your analysis should be in English, even though the source document is in another language
+- Include the original marker names as they appear in the document, then provide translations if possible
+`;
+
+    // Add specific instructions based on language characteristics
+    if (['chinese', 'japanese', 'korean'].includes(parsedMetadata.language)) {
+      // East Asian languages with no spaces between words
+      languageInstructions += `
+- ${parsedMetadata.language.charAt(0).toUpperCase() + parsedMetadata.language.slice(1)} text has no spaces between words, so pay special attention to marker boundaries
+- Look for numerals (which are usually in western format) and their adjacent characters to identify test values
+- Common standard test abbreviations like HDL, LDL, HbA1c may be universal regardless of language
+- Medical terms might be expressed in kanji/hanzi/hanja with different appearance but similar meaning
+`;
+    } else if (['arabic', 'hebrew'].includes(parsedMetadata.language)) {
+      // Right-to-left languages
+      languageInstructions += `
+- ${parsedMetadata.language.charAt(0).toUpperCase() + parsedMetadata.language.slice(1)} text reads right-to-left, but numbers still read left-to-right
+- Laboratory report formats may be similar to western styles with tables and columns
+- Test names will be in ${parsedMetadata.language}, but units and reference ranges may use international symbols
+`;
+    } else if (['hindi', 'thai', 'bengali'].includes(parsedMetadata.language)) {
+      // Indic and other complex script languages
+      languageInstructions += `
+- ${parsedMetadata.language.charAt(0).toUpperCase() + parsedMetadata.language.slice(1)} uses a complex script system that might make certain characters difficult to distinguish
+- Medical terminology might combine local language terms with English loanwords
+- Pay attention to numerical markers which often use western digits even in ${parsedMetadata.language} text
+`;
+    } else if (['russian', 'greek', 'ukrainian'].includes(parsedMetadata.language)) {
+      // Cyrillic and Greek script languages
+      languageInstructions += `
+- The document uses ${parsedMetadata.language === 'russian' ? 'Cyrillic' : parsedMetadata.language.charAt(0).toUpperCase() + parsedMetadata.language.slice(1)} characters, but medical terminology may have Latin-based cognates
+- International units and measurement standards are likely to be similar to western ones
+- Numbers and units are usually formatted similarly to western standards
+`;
+    }
+  }
+
+  // Adjust for text direction if RTL
+  if (parsedMetadata.direction === 'rtl') {
+    languageInstructions += `
+Note: This document uses right-to-left text. Be aware that numbers may still read left-to-right even in RTL text.
+`;
+  }
+
   const promptText = `
 Your task is to analyze health data with extreme precision and medical accuracy. You are analyzing real patient health data, so your responses must contain ONLY factual, evidence-based insights derived directly from the document. No synthetic or simulated results.
+
+${languageInstructions}
 
 FIRST: Verify this is genuine health data by checking for lab results, diagnostic data, or vital measurements. If it's not valid health data, respond with: {"error": "This does not appear to be valid health data."}
 
@@ -177,10 +237,19 @@ ${isImage
     // For image files, we'll use multimodal capabilities of GPT-4o
     const imageBase64 = parsedMetadata.imageData;
     
+    // Create a system prompt that includes multilingual capabilities for image analysis if needed
+    const systemPrompt = `You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You can analyze health data from both text and images. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else.
+${parsedMetadata.language && parsedMetadata.language !== 'english' && parsedMetadata.language !== 'unknown' ? 
+`You are a medical language expert in ${parsedMetadata.language} and can recognize and interpret medical information in images containing text in this language. You understand how laboratory formats, biomarker abbreviations, units, and reference ranges are typically presented in ${parsedMetadata.language} medical documents.
+
+For East Asian languages (Chinese, Japanese, Korean), you can identify the boundaries between medical terms even without spaces. For languages using non-Latin scripts (Arabic, Cyrillic, Hindi, Thai), you can correctly identify medical terms and technical vocabulary.
+
+While you will process the text in the image in its original language (${parsedMetadata.language}), your response should be in English, with original terms preserved where helpful for accuracy.` : ''}`;
+
     messages = [
       { 
         role: "system", 
-        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You can analyze health data from both text and images. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+        content: systemPrompt
       },
       {
         role: "user",
@@ -202,10 +271,23 @@ ${isImage
     // Add the health data content
     finalPrompt += "\n\n" + healthData;
     
+    // Create a system prompt that includes multilingual capabilities if needed
+    const systemPrompt = `You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else.
+${parsedMetadata.language && parsedMetadata.language !== 'english' && parsedMetadata.language !== 'unknown' ? 
+`You are a medical language expert in ${parsedMetadata.language} and fluently understand health data, laboratory results, and medical terminology in this language. You are familiar with how biomarker terminology, laboratory formats, units, and reference ranges are typically presented in ${parsedMetadata.language} medical documents.
+
+For languages with special characteristics:
+- East Asian languages (Chinese, Japanese, Korean): You can identify word boundaries and technical terms without relying on spaces
+- Right-to-left languages (Arabic, Hebrew): You understand the mixed directionality of text and numbers in medical contexts
+- Languages with complex scripts (Hindi, Thai, Bengali): You can correctly parse specialized medical terminology and distinguish between similar characters
+- Non-Latin scripts (Cyrillic, Greek): You know how international medical terms are transliterated or adapted
+
+While you will process the document in its original language (${parsedMetadata.language}), your analysis response should be in English, with original marker names preserved where helpful for accuracy.` : ''}`;
+
     messages = [
       { 
         role: "system", 
-        content: "You are a highly specialized medical analysis AI with expertise in laboratory results interpretation. You ONLY analyze actual health data provided by the user, never fabricating or simulating results. Your analysis must be strictly evidence-based, using exact values from the uploaded document and comparing them to established medical reference ranges. NEVER include markers that aren't explicitly mentioned in the document. Your responses are formatted as structured JSON objects that precisely categorize health markers by severity with detailed, clinically accurate descriptions and recommendations. You prioritize medical accuracy and data integrity above all else."
+        content: systemPrompt
       },
       {
         role: "user", 

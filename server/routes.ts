@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { extractTextFromPdf, saveUploadedFile, detectLanguageAndDirection } from "./services/pdfService";
 import { analyzeHealthData } from "./services/openaiService";
 import { tokenizeHealthData, getUserTokens, getTokenById, grantDataAccess, TokenType } from "./services/tokenService";
+import { logVisitor, logFileUpload, logAnalysisResult } from "./services/analyticsService";
+import adminRoutes from "./routes/adminRoutes";
 import multer from "multer";
 import { log } from "./vite";
 
@@ -18,6 +20,20 @@ const upload = multer({
 
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Visitor tracking middleware
+  app.use(async (req: Request, res: Response, next: NextFunction) => {
+    // Skip tracking for certain endpoints to avoid excessive logging
+    if (!req.path.includes('/static/') && 
+        !req.path.includes('/assets/') && 
+        !req.path.includes('/favicon.ico')) {
+      await logVisitor(req);
+    }
+    next();
+  });
+
+  // Register admin routes
+  app.use('/api/admin', adminRoutes);
+
   // Health endpoint
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'ok' });
@@ -220,6 +236,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Save file for record-keeping (optional)
       const filePath = await saveUploadedFile(req.file.buffer, req.file.originalname);
+      
+      // Log the file upload for analytics
+      const uploadId = await logFileUpload(
+        req, 
+        req.file.originalname, 
+        req.file.mimetype, 
+        req.file.size, 
+        extractedContent.metadata?.language, 
+        extractedContent.metadata?.direction
+      );
 
       // For image files, we'll bypass the initial validation and let the AI do the extraction and validation
       const isImageFile = req.file.mimetype.includes('image') ||
@@ -409,9 +435,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Analyze the extracted health data using AI
       try {
+        // Capture the start time for performance tracking
+        const startTime = Date.now();
+        
         // Pass both the text and metadata to the analysis function
         const analysisResult = await analyzeHealthData(extractedContent.text, extractedContent.metadata);
         log(`Analysis completed successfully`, 'routes');
+        
+        // Calculate processing time
+        const processingTime = Date.now() - startTime;
+        
+        // Log the successful analysis
+        await logAnalysisResult(
+          uploadId,
+          req.file.originalname,
+          true, // success
+          analysisResult.analysis.summary,
+          token.tokenId,
+          undefined, // no error
+          processingTime
+        );
 
         // Store the report (if you want to keep a record)
         // We're using the in-memory storage for simplicity
@@ -430,6 +473,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           aiError.message.includes("not valid health data")
         )) {
           log(`AI detected non-health data: ${aiError.message}`, 'routes');
+          
+          // Log the failed analysis due to invalid health data
+          await logAnalysisResult(
+            uploadId,
+            req.file.originalname,
+            false, // failed
+            undefined, // no summary
+            token.tokenId,
+            "Invalid health data detected by AI"
+          );
+          
           return res.status(400).json({ 
             message: "Hmm, our AI is squinting at this file and can't seem to find any health data. Please try uploading a proper medical report instead.",
             isValidHealthData: false
@@ -439,8 +493,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check if it's an API key related error
         if (aiError.message && aiError.message.includes("API key")) {
           log(`OpenAI API key issue: ${aiError.message}`, 'routes');
+          
+          // Log the failed analysis due to API key issue
+          await logAnalysisResult(
+            uploadId,
+            req.file.originalname,
+            false, // failed
+            undefined, // no summary
+            token.tokenId,
+            "API key error: " + aiError.message
+          );
+          
           throw new Error("Health analysis service unavailable. Please try again later.");
         }
+        
+        // Log other AI errors
+        await logAnalysisResult(
+          uploadId,
+          req.file.originalname,
+          false, // failed
+          undefined, // no summary
+          token.tokenId,
+          "AI error: " + aiError.message
+        );
         
         // Otherwise, rethrow the error for the general handler
         throw aiError;
@@ -451,11 +526,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if this is an invalid health data error that wasn't caught earlier
       if (errorMessage.includes("Invalid health data") || errorMessage.includes("not valid health data")) {
+        // Log this validation failure
+        await logAnalysisResult(
+          uploadId,
+          req.file.originalname,
+          false, // failed
+          undefined, // no summary
+          undefined, // likely no token created yet 
+          "Invalid health data: " + errorMessage
+        );
+        
         return res.status(400).json({ 
           message: "Hmm, our AI is squinting at this file and can't seem to find any health data. Please try uploading a proper medical report instead.",
           isValidHealthData: false
         });
       }
+      
+      // Log general error
+      await logAnalysisResult(
+        uploadId,
+        req.file.originalname,
+        false, // failed
+        undefined, // no summary
+        undefined, // may not have token yet
+        "Processing error: " + errorMessage
+      );
       
       return res.status(500).json({ 
         message: 'Failed to process health data', 

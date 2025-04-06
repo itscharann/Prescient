@@ -306,7 +306,7 @@ const AnalysisLoadingState: React.FC = () => {
     return loadingFacts[randomIndex];
   });
   
-  // Rotate facts every 5 seconds
+  // Rotate facts every 6 seconds
   React.useEffect(() => {
     const interval = setInterval(() => {
       const randomIndex = Math.floor(Math.random() * loadingFacts.length);
@@ -336,8 +336,8 @@ const AnalysisLoadingState: React.FC = () => {
               <AlertCircle className="h-5 w-5 text-blue-600" />
             </div>
             <div>
-              <h3 className="font-medium text-blue-800">{randomFact.title}</h3>
-              <p className="text-blue-700 mt-1 text-sm">{randomFact.content}</p>
+              <h3 className="font-medium text-black-800">{randomFact.title}</h3>
+              <p className="text-black-700 mt-1 text-sm">{randomFact.content}</p>
             </div>
           </div>
         </div>

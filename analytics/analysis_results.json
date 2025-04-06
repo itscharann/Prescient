@@ -37,5 +37,52 @@
       "normal": 17
     },
     "processingTimeMs": 13958
+  },
+  {
+    "timestamp": "2025-04-06T16:30:52.542Z",
+    "uploadId": "1743957029695",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": true,
+    "tokenId": "sei-1743957029711-10ce39e4",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 1,
+      "normal": 10
+    },
+    "processingTimeMs": 22831
+  },
+  {
+    "timestamp": "2025-04-06T16:32:52.201Z",
+    "uploadId": "1743957166668",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": false,
+    "tokenId": "sei-1743957166677-10ce39e4",
+    "errorReason": "AI error: Failed to process health data analysis"
+  },
+  {
+    "timestamp": "2025-04-06T16:34:21.847Z",
+    "uploadId": "1743957241541",
+    "filename": "Sample Blood Test - Mar 2025.pdf.pdf",
+    "success": true,
+    "tokenId": "sei-1743957241556-f6da580c",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 5,
+      "normal": 15
+    },
+    "processingTimeMs": 20290
+  },
+  {
+    "timestamp": "2025-04-06T16:34:59.672Z",
+    "uploadId": "1743957288264",
+    "filename": "Sample Blood Test - Mar 2025.pdf.pdf",
+    "success": true,
+    "tokenId": "sei-1743957288277-f6da580c",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 3,
+      "normal": 11
+    },
+    "processingTimeMs": 11394
   }
 ]

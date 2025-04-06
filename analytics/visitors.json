@@ -1,18 +1,38 @@
 [
   {
-    "timestamp": "2025-04-06T13:32:38.569Z",
-    "ip": "34.47.220.213, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
-    "requestPath": "/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-ZSMMIGLM.js?v=beb7a858",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-icons_fa.js?v=beb7a858",
+    "timestamp": "2025-04-06T16:34:47.697Z",
+    "ip": "203.192.244.185, 10.84.6.128",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "requestPath": "/src/index.css?t=1743957287666&v=TFHpQ1QtDrVAuRn5pXcxP",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/@vite/client",
+    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
     "deviceType": "desktop"
   },
   {
-    "timestamp": "2025-04-06T13:32:38.570Z",
-    "ip": "34.47.220.213, 10.84.0.21",
-    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
-    "requestPath": "/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-P5NSJS3C.js?v=beb7a858",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=beb7a858",
+    "timestamp": "2025-04-06T16:34:47.972Z",
+    "ip": "203.192.244.185, 10.84.2.153",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "requestPath": "/api/health/analyze",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/",
+    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
+    "deviceType": "desktop"
+  },
+  {
+    "timestamp": "2025-04-06T16:34:59.718Z",
+    "ip": "203.192.244.185, 10.84.2.153",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "requestPath": "/api/tokens/sei-1743957288277-f6da580c",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/",
+    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
+    "deviceType": "desktop"
+  },
+  {
+    "timestamp": "2025-04-06T16:35:20.591Z",
+    "ip": "203.192.244.185, 10.84.2.153",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "requestPath": "/api/waitlist/join",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/",
+    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
     "deviceType": "desktop"
   }
 ]

@@ -1,92 +1,18 @@
 [
   {
-    "timestamp": "2025-04-06T16:59:21.995Z",
-    "ip": "203.192.244.185, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/waitlist/SocialLinks.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/waitlist/index.ts",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.001Z",
-    "ip": "203.192.244.185, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/file-upload.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/UploadSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.008Z",
-    "ip": "203.192.244.185, 10.84.8.46",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/button.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/UploadSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.009Z",
-    "ip": "203.192.244.185, 10.84.4.129",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/progress.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ResultsSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.020Z",
-    "ip": "203.192.244.185, 10.84.2.153",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/badge.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ResultsSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.021Z",
-    "ip": "203.192.244.185, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/separator.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ResultsSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.024Z",
-    "ip": "203.192.244.185, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/input.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/CommunitySection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.029Z",
-    "ip": "203.192.244.185, 10.84.8.46",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/dialog.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/TokenInfoCard.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T16:59:22.033Z",
-    "ip": "203.192.244.185, 10.84.4.129",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "timestamp": "2025-04-06T17:05:52.432Z",
+    "ip": "34.47.159.255, 10.84.8.46",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
     "requestPath": "/src/components/ui/label.tsx",
     "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/TokenInfoCard.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
     "deviceType": "desktop"
   },
   {
-    "timestamp": "2025-04-06T16:59:22.044Z",
-    "ip": "203.192.244.185, 10.84.6.128",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/lib/utils.ts",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ui/toast.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
+    "timestamp": "2025-04-06T17:05:52.433Z",
+    "ip": "34.47.159.255, 10.84.6.128",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
+    "requestPath": "/src/components/ui/input.tsx",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/TokenInfoCard.tsx",
     "deviceType": "desktop"
   }
 ]

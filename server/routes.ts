@@ -530,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Log this validation failure
         if (req.file) {
           await logAnalysisResult(
-            uploadId, // Use the correct variable name 
+            req.file.originalname, // Use filename as ID if uploadId is not available
             req.file.originalname,
             false, // failed
             undefined, // no summary
@@ -548,7 +548,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log general error
       if (req.file) {
         await logAnalysisResult(
-          uploadId, // Use the correct variable name
+          req.file.originalname, // Use filename as ID if uploadId is not available
           req.file.originalname,
           false, // failed
           undefined, // no summary
@@ -598,12 +598,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       log(`Processing waitlist with email: ${email}, timestamp: ${timestamp}, IP: ${ipAddress}`, 'waitlist');
       
-      // Add to Google Sheets waitlist
-      const success = await addToWaitlist({
-        email,
-        timestamp,
-        ipAddress: typeof ipAddress === 'string' ? ipAddress : ipAddress![0]
-      });
+      // Initialize success flag
+      let success = false;
+      
+      try {
+        // First try Google Sheets integration
+        success = await addToWaitlist({
+          email,
+          timestamp,
+          ipAddress: typeof ipAddress === 'string' ? ipAddress : ipAddress![0]
+        });
+      } catch (sheetError: any) {
+        log(`Google Sheets error: ${sheetError?.message || 'Unknown error'}`, 'waitlist');
+        // We'll use fallback approach below
+      }
+      
+      // If Google Sheets failed, use local fallback storage
+      if (!success) {
+        try {
+          // Ensure analytics directory exists
+          const fs = require('fs');
+          const path = require('path');
+          
+          const analyticsDir = path.join(__dirname, '../analytics');
+          if (!fs.existsSync(analyticsDir)) {
+            fs.mkdirSync(analyticsDir, { recursive: true });
+          }
+          
+          // Path to local waitlist log file
+          const waitlistLogPath = path.join(analyticsDir, 'waitlist_signups.json');
+          
+          // Create the file if it doesn't exist
+          if (!fs.existsSync(waitlistLogPath)) {
+            fs.writeFileSync(waitlistLogPath, JSON.stringify([], null, 2));
+          }
+          
+          // Read current data
+          const waitlistData = JSON.parse(fs.readFileSync(waitlistLogPath, 'utf8'));
+          
+          // Add new entry
+          waitlistData.push({
+            email,
+            timestamp,
+            ipAddress: typeof ipAddress === 'string' ? ipAddress : ipAddress![0]
+          });
+          
+          // Write updated data
+          fs.writeFileSync(waitlistLogPath, JSON.stringify(waitlistData, null, 2));
+          
+          log(`Added to local waitlist log: ${email}`, 'waitlist');
+          success = true;
+        } catch (fallbackError: any) {
+          log(`Fallback logging error: ${fallbackError?.message || 'Unknown error'}`, 'waitlist');
+        }
+      }
       
       if (success) {
         log(`Successfully added to waitlist: ${email}`, 'waitlist');

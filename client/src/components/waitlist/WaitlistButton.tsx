@@ -11,31 +11,58 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { CheckCircle2 } from 'lucide-react';
 
 export function WaitlistButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
     
-    // Here you would connect to a backend to register for waitlist
-    console.log('Waitlist submission:', email);
-    
-    // Show success state
-    setIsSubmitted(true);
-    
-    // Reset form after submission
-    setEmail('');
-    
-    // Close dialog after a delay
-    setTimeout(() => {
-      setIsOpen(false);
-      // Reset submission state after dialog closes
-      setTimeout(() => setIsSubmitted(false), 300);
-    }, 2000);
+    try {
+      // Submit email to our API endpoint
+      const response = await fetch('/api/waitlist/join', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to join waitlist');
+      }
+      
+      console.log('Waitlist submission successful:', data);
+      
+      // Show success state
+      setIsSubmitted(true);
+      
+      // Reset form after submission
+      setEmail('');
+      
+      // Close dialog after a delay
+      setTimeout(() => {
+        setIsOpen(false);
+        // Reset submission state after dialog closes
+        setTimeout(() => {
+          setIsSubmitted(false);
+          setIsSubmitting(false);
+        }, 300);
+      }, 2000);
+      
+    } catch (error) {
+      console.error('Error submitting to waitlist:', error);
+      alert('Failed to join waitlist. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   // Disabled login function
@@ -51,15 +78,15 @@ export function WaitlistButton() {
         <DialogTrigger asChild>
           <Button 
             size="lg" 
-            className="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle"
+            className="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
           >
             Join the Waitlist
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-md bg-white">
+        <DialogContent className="sm:max-w-md bg-white border-gray-200">
           <DialogHeader>
-            <DialogTitle>Join Our Private Alpha</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-gray-800">Join Our Private Alpha</DialogTitle>
+            <DialogDescription className="text-gray-600">
               Be the first to experience our revolutionary health data platform.
             </DialogDescription>
           </DialogHeader>
@@ -73,35 +100,41 @@ export function WaitlistButton() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="h-12 bg-white border-gray-200"
+                    className="h-12 bg-white border-gray-200 text-gray-800"
                   />
-                  <Button type="submit" className="w-full mt-2 bg-blue-500 hover:bg-blue-600">
-                    Join Waitlist
+                  <Button 
+                    type="submit" 
+                    className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-300"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? 'Submitting...' : 'Join Waitlist'}
                   </Button>
                 </div>
               </>
             ) : (
-              <div className="text-center py-4">
-                <div className="text-green-500 mb-2">✓</div>
-                <h3 className="text-lg font-medium">Thank you!</h3>
-                <p className="text-sm text-muted-foreground">
+              <div className="text-center py-4 animate-fade-in">
+                <div className="mx-auto w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-3">
+                  <CheckCircle2 className="h-6 w-6 text-green-600" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-800">Thank you!</h3>
+                <p className="text-sm text-gray-600 mt-1">
                   We'll notify you when access is available.
                 </p>
               </div>
             )}
           </form>
           
-          <Separator className="my-4" />
+          <Separator className="my-4 bg-gray-200" />
           
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-center text-muted-foreground">Have an invite code?</h3>
+            <h3 className="text-sm font-medium text-center text-gray-600">Have an invite code?</h3>
             <form onSubmit={handleLogin} className="flex flex-col space-y-2">
               <Input
                 type="text"
                 placeholder="Enter your invite code"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
-                className="h-10 bg-white border-gray-200"
+                className="h-10 bg-white border-gray-200 text-gray-800"
                 disabled
               />
               <Button 

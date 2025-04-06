@@ -5,6 +5,7 @@ import { extractTextFromPdf, saveUploadedFile, detectLanguageAndDirection } from
 import { analyzeHealthData } from "./services/openaiService";
 import { tokenizeHealthData, getUserTokens, getTokenById, grantDataAccess, TokenType } from "./services/tokenService";
 import { logVisitor, logFileUpload, logAnalysisResult } from "./services/analyticsService";
+import { addToWaitlist } from "./services/sheetsService";
 import adminRoutes from "./routes/adminRoutes";
 import multer from "multer";
 import { log } from "./vite";
@@ -555,6 +556,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ 
         message: 'Failed to process health data', 
         error: errorMessage 
+      });
+    }
+  });
+
+  // Waitlist endpoint for email collection
+  app.post('/api/waitlist/join', async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || typeof email !== 'string' || !email.includes('@')) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide a valid email address'
+        });
+      }
+      
+      // Create a timestamp in CET timezone
+      const now = new Date();
+      const timestamp = now.toLocaleString('en-US', { 
+        timeZone: 'Europe/Paris', // CET timezone
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false
+      });
+      
+      // Get IP address from request
+      const ipAddress = req.headers['x-forwarded-for'] || 
+                        req.connection.remoteAddress || 
+                        'unknown';
+      
+      // Add to Google Sheets waitlist
+      const success = await addToWaitlist({
+        email,
+        timestamp,
+        ipAddress: typeof ipAddress === 'string' ? ipAddress : ipAddress![0]
+      });
+      
+      if (success) {
+        log(`Added to waitlist: ${email}`, 'waitlist');
+        return res.status(200).json({
+          success: true,
+          message: 'You have been added to our waitlist!'
+        });
+      } else {
+        return res.status(500).json({
+          success: false,
+          message: 'Failed to add you to our waitlist. Please try again later.'
+        });
+      }
+      
+    } catch (error: any) {
+      log(`Waitlist error: ${error.message}`, 'waitlist');
+      return res.status(500).json({
+        success: false,
+        message: 'An error occurred. Please try again later.'
       });
     }
   });

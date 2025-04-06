@@ -1,34 +1,29 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { isUserLoggedIn } from './utils';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface AuthContextType {
   isLoggedIn: boolean;
-  login: () => void;
+  login: (inviteCode: string) => void;
   logout: () => void;
 }
 
-const AuthContext = createContext<AuthContextType>({
-  isLoggedIn: false,
-  login: () => {},
-  logout: () => {},
-});
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+interface AuthProviderProps {
+  children: ReactNode;
+}
 
-  useEffect(() => {
-    // Check login status on component mount
-    setIsLoggedIn(isUserLoggedIn());
-  }, []);
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
-  const login = () => {
-    // In a real app, you would handle actual login logic here
-    setIsLoggedIn(true);
-    // You might also set a token in localStorage or cookies
+  const login = (inviteCode: string) => {
+    // In a real application, you would validate the invite code against a backend
+    // For demo purposes, we'll accept any non-empty code
+    if (inviteCode.trim()) {
+      setIsLoggedIn(true);
+    }
   };
 
   const logout = () => {
-    // In a real app, you would clear tokens and perform logout logic
     setIsLoggedIn(false);
   };
 
@@ -39,6 +34,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 }

@@ -1,56 +1,26 @@
-import React, { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { InfoIcon } from 'lucide-react';
+import React from 'react';
+import { useAuth } from '@/lib/auth-context';
 
 export function PrivateAlphaBadge() {
-  const [isOpen, setIsOpen] = useState(false);
-
+  const { isLoggedIn, logout } = useAuth();
+  
+  if (!isLoggedIn) return null;
+  
   return (
-    <div className="fixed top-4 right-4 z-40 flex flex-col items-end space-y-2">
-      <Badge 
-        variant="default" 
-        className="px-3 py-1 text-sm shadow-md animate-pulse-slow"
-      >
+    <div className="fixed top-4 right-4 z-40 flex items-center">
+      <div className="px-3 py-1.5 bg-green-500/10 text-green-500 border border-green-500/20 rounded-full text-xs font-medium flex items-center gap-2">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+        </span>
         Private Alpha
-      </Badge>
-      
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="text-xs flex items-center shadow-sm bg-background/80 backdrop-blur-sm"
-          >
-            <InfoIcon className="mr-1 h-3 w-3" />
-            What's this about?
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>About This Private Alpha</DialogTitle>
-            <DialogDescription>
-              You're accessing our health data platform in its early development stage.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Our platform analyzes complex medical data to provide you with actionable insights.
-              This private alpha version gives early access to our core features while we continue to refine and expand the platform.
-            </p>
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Features in development:</h4>
-              <ul className="text-sm list-disc list-inside space-y-1 text-muted-foreground">
-                <li>Multi-format document processing</li>
-                <li>AI-powered health analysis</li>
-                <li>Personalized health recommendations</li>
-                <li>Secure data management</li>
-              </ul>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      </div>
+      <button 
+        onClick={logout}
+        className="ml-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
+      >
+        Log out
+      </button>
     </div>
   );
 }

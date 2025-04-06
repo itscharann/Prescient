@@ -97,6 +97,16 @@ export default {
             opacity: "0.8",
           },
         },
+        "pulse-subtle": {
+          "0%, 100%": {
+            transform: "scale(1)",
+            opacity: "1",
+          },
+          "50%": {
+            transform: "scale(1.03)",
+            opacity: "0.95",
+          },
+        },
         "float": {
           "0%, 100%": {
             transform: "translateY(0)",
@@ -111,6 +121,7 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.5s ease-out",
         "pulse-slow": "pulse-slow 3s ease-in-out infinite",
+        "pulse-subtle": "pulse-subtle 4s ease-in-out infinite",
         "float": "float 3s ease-in-out infinite",
       },
     },

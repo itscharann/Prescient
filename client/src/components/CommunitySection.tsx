@@ -319,8 +319,12 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
     return null;
   }
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const handleSendMessage = () => {
-    if (newMessage.trim() === '') return;
+    if (newMessage.trim() === '' || isSubmitting) return;
+    
+    setIsSubmitting(true);
     
     const newMessageObj = {
       user: 'You',
@@ -329,8 +333,12 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
       isCurrentUser: true
     };
     
-    setMessages([...messages, newMessageObj]);
-    setNewMessage('');
+    // Simulating a short delay for message processing
+    setTimeout(() => {
+      setMessages([...messages, newMessageObj]);
+      setNewMessage('');
+      setIsSubmitting(false);
+    }, 500);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -420,12 +428,20 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
               onKeyDown={handleKeyDown}
               placeholder="Share your experience or ask a question..."
               className="flex-1 py-2"
+              disabled={isSubmitting}
+              aria-disabled={isSubmitting}
             />
             <Button 
               onClick={handleSendMessage} 
               className="bg-blue-600 hover:bg-blue-700 rounded-md px-4 transition-all duration-300 hover:scale-105"
+              disabled={isSubmitting}
+              aria-disabled={isSubmitting}
             >
-              <Send className="h-4 w-4" />
+              {isSubmitting ? (
+                <span className="animate-spin h-4 w-4 border-2 border-white border-r-transparent rounded-full" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
             </Button>
           </div>
         </div>

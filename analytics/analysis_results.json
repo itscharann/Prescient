@@ -110,5 +110,46 @@
       "normal": 10
     },
     "processingTimeMs": 19031
+  },
+  {
+    "timestamp": "2025-04-06T17:16:36.628Z",
+    "uploadId": "1743959773630",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": true,
+    "tokenId": "sei-1743959773649-10ce39e4",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 1,
+      "normal": 10
+    },
+    "processingTimeMs": 22978
+  },
+  {
+    "timestamp": "2025-04-06T17:18:36.522Z",
+    "uploadId": "1743959912775",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": false,
+    "tokenId": "sei-1743959912795-10ce39e4",
+    "errorReason": "AI error: Failed to process health data analysis"
+  },
+  {
+    "timestamp": "2025-04-06T17:18:36.524Z",
+    "uploadId": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": false,
+    "errorReason": "Processing error: Failed to process health data analysis"
+  },
+  {
+    "timestamp": "2025-04-06T17:19:15.689Z",
+    "uploadId": "1743959927651",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": true,
+    "tokenId": "sei-1743959927666-10ce39e4",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 1,
+      "normal": 10
+    },
+    "processingTimeMs": 28022
   }
 ]

@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Lock as LockIcon } from 'lucide-react';
 
 interface WaitlistButtonProps {
   buttonText?: string;
@@ -116,7 +116,7 @@ export function WaitlistButton({
           <DialogHeader>
             <DialogTitle className="text-gray-800">Join Our Private Alpha</DialogTitle>
             <DialogDescription className="text-gray-600">
-              Be the first to experience our revolutionary health data platform.
+              Be the first to access and manage your health information, the right way.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 py-4">
@@ -129,7 +129,8 @@ export function WaitlistButton({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className={`h-12 bg-white text-gray-800 ${errorMessage ? 'border-red-300' : 'border-gray-200'}`}
+                    disabled={isSubmitting}
+                    className={`h-12 bg-white text-gray-800 ${errorMessage ? 'border-red-300' : 'border-gray-200'} ${isSubmitting ? 'cursor-not-allowed opacity-70' : ''}`}
                   />
                   {errorMessage && (
                     <div className="text-red-500 text-sm font-medium px-1 animate-fade-in">
@@ -141,7 +142,14 @@ export function WaitlistButton({
                     className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-300"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Submitting...' : 'Join Waitlist'}
+                    {isSubmitting ? (
+                      <div className="flex items-center justify-center">
+                        <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-r-transparent"></span>
+                        <span>Processing...</span>
+                      </div>
+                    ) : (
+                      'Join Waitlist'
+                    )}
                   </Button>
                 </div>
               </>
@@ -168,16 +176,21 @@ export function WaitlistButton({
                 placeholder="Enter your invite code"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
-                className="h-10 bg-white border-gray-200 text-gray-800"
+                className="h-10 bg-white border-gray-200 text-gray-800 cursor-not-allowed opacity-70"
                 disabled
+                aria-disabled="true"
               />
               <Button 
                 type="button" 
                 variant="outline" 
                 className="w-full text-gray-400 border-gray-300 cursor-not-allowed opacity-70"
                 disabled
+                aria-disabled="true"
               >
-                Coming Soon
+                <span className="flex items-center justify-center">
+                  <LockIcon className="h-3 w-3 mr-2" />
+                  Coming Soon
+                </span>
               </Button>
             </form>
           </div>

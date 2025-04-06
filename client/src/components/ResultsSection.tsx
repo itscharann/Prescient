@@ -140,10 +140,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
           </div>
           <div className="hidden md:inline-block">
             <WaitlistButton 
-              buttonText="Join Now" 
-              buttonClass="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
-              buttonSize="lg"
-              showInCardView={true}
+          
             />
           </div>
         </div>

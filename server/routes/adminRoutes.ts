@@ -4,7 +4,6 @@ import {
   exportAnalysisResultsToCSV, 
   exportFileUploadsToCSV 
 } from '../services/analyticsService';
-import { getWaitlistEntries } from '../services/sheetsService';
 import fs from 'fs';
 import path from 'path';
 import { log } from '../vite';
@@ -114,23 +113,6 @@ router.get('/logs/:type', authMiddleware, async (req: Request, res: Response) =>
   } catch (error) {
     log(`Error retrieving log data: ${error}`, 'admin');
     res.status(500).json({ error: 'Failed to retrieve log data' });
-  }
-});
-
-// Get all waitlist entries
-router.get('/waitlist', authMiddleware, async (req: Request, res: Response) => {
-  try {
-    // Get waitlist entries from memory
-    const entries = getWaitlistEntries();
-    
-    res.json({
-      success: true,
-      count: entries.length,
-      entries
-    });
-  } catch (error) {
-    log(`Error retrieving waitlist entries: ${error}`, 'admin');
-    res.status(500).json({ error: 'Failed to retrieve waitlist entries' });
   }
 });
 

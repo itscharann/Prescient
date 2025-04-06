@@ -1,4 +1,4 @@
-export { WaitlistUI } from './WaitlistUI';
-export { WaitlistButton } from './WaitlistButton';
-export { default as WaitlistSection } from './WaitlistSection';
-export { default as PrivateAlphaBadge } from './PrivateAlphaBadge';
+export * from './WaitlistUI';
+export * from './WaitlistButton';
+export * from './PrivateAlphaBadge';
+export * from './SocialLinks';

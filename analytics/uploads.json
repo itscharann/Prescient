@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "timestamp": "2025-04-01T09:32:12.818Z",
+    "ip": "203.192.204.100, 10.84.0.21",
+    "filename": "Sample Full Body Test - Feb 2024.pdf.pdf",
+    "fileType": "application/pdf",
+    "fileSize": 928428,
+    "language": "english",
+    "direction": "ltr",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "deviceInfo": "macOS - Chrome",
+    "sessionId": "1743499932818"
+  }
+]

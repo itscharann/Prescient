@@ -28,7 +28,7 @@ const UploadSection: React.FC<UploadSectionProps> = ({
         <div className="text-center mb-6">
           <h2 className="text-xl font-semibold text-gray-800">Upload Your Health Record</h2>
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto">
-            Your health, your control. Securely store, access, and understand your medical history anytime.
+            Your health, your control.
           </p>
           <p className="text-base text-gray-600 mt-2 max-w-2xl mx-auto font-medium">
             Unlock predictive AI; personalized health insights at your fingertips.
@@ -52,14 +52,14 @@ const UploadSection: React.FC<UploadSectionProps> = ({
           </div>
 
           <FileUpload
-            accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,*"
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,*"
             maxSize={10 * 1024 * 1024} // 10MB
             onFileChange={onFileChange}
             file={file}
           />
           
           <p className="text-xs text-gray-500 mt-3 text-center">
-            Supports PDF, JPG, PNG, HEIC, and other formats. Max size: 10MB
+            Supports PDF, JPG, PNG, and other formats. Max size: 10MB
           </p>
           
           {file && (

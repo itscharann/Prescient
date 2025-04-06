@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "timestamp": "2025-04-01T09:32:31.610Z",
+    "uploadId": "1743499932818",
+    "filename": "Sample Full Body Test - Feb 2024.pdf.pdf",
+    "success": true,
+    "tokenId": "sei-1743499932849-3357f017",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 3,
+      "normal": 10
+    },
+    "processingTimeMs": 18761
+  }
+]

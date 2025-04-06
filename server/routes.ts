@@ -9,6 +9,8 @@ import { addToWaitlist } from "./services/sheetsService";
 import adminRoutes from "./routes/adminRoutes";
 import multer from "multer";
 import { log } from "./vite";
+import fs from "fs";
+import path from "path";
 
 // Configure multer for memory storage
 const upload = multer({ 
@@ -617,10 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!success) {
         try {
           // Ensure analytics directory exists
-          const fs = require('fs');
-          const path = require('path');
-          
-          const analyticsDir = path.join(__dirname, '../analytics');
+          const analyticsDir = path.join(process.cwd(), 'analytics');
           if (!fs.existsSync(analyticsDir)) {
             fs.mkdirSync(analyticsDir, { recursive: true });
           }

@@ -14,7 +14,7 @@ export interface WaitlistEntry {
 }
 
 /**
- * Create a Google Sheets client using service account credentials with a workaround for OpenSSL issues
+ * Create a Google Sheets client using service account credentials
  */
 async function getSheetsClient(): Promise<sheets_v4.Sheets> {
   try {
@@ -26,13 +26,20 @@ async function getSheetsClient(): Promise<sheets_v4.Sheets> {
 
     console.log('Using service account email:', process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
     
-    // Temporarily use a fallback method that doesn't require OpenSSL for signatures
-    // In production, we would use the proper JWT authentication
-    // This is just a workaround for the demo environment
+    // Properly create JWT client with service account
+    const privateKey = process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n');
     
-    // For development purposes, create a sheets client without auth
-    // In production, proper authentication would be used
-    const sheets = google.sheets('v4');
+    const auth = new google.auth.JWT({
+      email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      key: privateKey,
+      scopes: ['https://www.googleapis.com/auth/spreadsheets']
+    });
+    
+    // Create sheets client with auth
+    const sheets = google.sheets({
+      version: 'v4',
+      auth
+    });
     
     // Log successful client creation
     console.log('Google Sheets client created successfully');

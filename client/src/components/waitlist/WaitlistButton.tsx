@@ -32,11 +32,21 @@ export function WaitlistButton({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrorMessage(null);
     
     try {
+      // Validate email format
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        setErrorMessage('Please enter a valid email address');
+        setIsSubmitting(false);
+        return;
+      }
+      
       // Submit email to our API endpoint
       const response = await fetch('/api/waitlist/join', {
         method: 'POST',
@@ -49,7 +59,9 @@ export function WaitlistButton({
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to join waitlist');
+        setErrorMessage(data.message || 'Failed to join waitlist. Please try again.');
+        setIsSubmitting(false);
+        return;
       }
       
       console.log('Waitlist submission successful:', data);
@@ -67,12 +79,13 @@ export function WaitlistButton({
         setTimeout(() => {
           setIsSubmitted(false);
           setIsSubmitting(false);
+          setErrorMessage(null);
         }, 300);
       }, 2000);
       
     } catch (error) {
       console.error('Error submitting to waitlist:', error);
-      alert('Failed to join waitlist. Please try again.');
+      setErrorMessage('Network error. Please check your connection and try again.');
       setIsSubmitting(false);
     }
   };
@@ -116,8 +129,13 @@ export function WaitlistButton({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="h-12 bg-white border-gray-200 text-gray-800"
+                    className={`h-12 bg-white text-gray-800 ${errorMessage ? 'border-red-300' : 'border-gray-200'}`}
                   />
+                  {errorMessage && (
+                    <div className="text-red-500 text-sm font-medium px-1 animate-fade-in">
+                      {errorMessage}
+                    </div>
+                  )}
                   <Button 
                     type="submit" 
                     className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-300"

@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, Lock as LockIcon, ShieldCheck } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { WaitlistButton } from '@/components/waitlist/WaitlistButton';
 
 
 interface ResultsSectionProps {
@@ -129,13 +130,8 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
               Sync your account to track your full health history, spot predictive markers, and uncover hidden trends; let's help you find root causes before they become problems.
             </p>
           </div>
-          <div>
-            <Button 
-              size="lg"
-              className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8"
-            >
-              Join the waitlist
-            </Button>
+          <div className="inline-block">
+            <WaitlistButton />
           </div>
         </div>
       </div>
@@ -264,13 +260,7 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
                           <p className="text-sm text-blue-600 mt-1">
                             Connect your account to access your full health history, tracking predictive markers, potential causes, and long-term trends
                           </p>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            className="mt-2 bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700 text-xs rounded-full px-3 py-1"
-                          >
-                            Join the waitlist
-                          </Button>
+                          <WaitlistButton />
                         </div>
                       </div>
                     </div>

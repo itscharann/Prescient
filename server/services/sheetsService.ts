@@ -24,10 +24,12 @@ async function getSheetsClient(): Promise<sheets_v4.Sheets> {
       throw new Error('Google API credentials not configured');
     }
 
+    console.log('Using service account email:', process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
+    
     // Create a JWT client using the service account credentials
     const auth = new google.auth.JWT({
       email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'), // Replace escaped newlines
+      key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'), // Replace escaped newlines
       scopes: ['https://www.googleapis.com/auth/spreadsheets'],
     });
 

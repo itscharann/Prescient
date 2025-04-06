@@ -528,14 +528,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if this is an invalid health data error that wasn't caught earlier
       if (errorMessage.includes("Invalid health data") || errorMessage.includes("not valid health data")) {
         // Log this validation failure
-        await logAnalysisResult(
-          uploadId,
-          req.file.originalname,
-          false, // failed
-          undefined, // no summary
-          undefined, // likely no token created yet 
-          "Invalid health data: " + errorMessage
-        );
+        if (req.file) {
+          await logAnalysisResult(
+            uploadId, // Use the correct variable name 
+            req.file.originalname,
+            false, // failed
+            undefined, // no summary
+            undefined, // likely no token created yet 
+            "Invalid health data: " + errorMessage
+          );
+        }
         
         return res.status(400).json({ 
           message: "Hmm, our AI is squinting at this file and can't seem to find any health data. Please try uploading a proper medical report instead.",
@@ -544,14 +546,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Log general error
-      await logAnalysisResult(
-        uploadId,
-        req.file.originalname,
-        false, // failed
-        undefined, // no summary
-        undefined, // may not have token yet
-        "Processing error: " + errorMessage
-      );
+      if (req.file) {
+        await logAnalysisResult(
+          uploadId, // Use the correct variable name
+          req.file.originalname,
+          false, // failed
+          undefined, // no summary
+          undefined, // may not have token yet
+          "Processing error: " + errorMessage
+        );
+      }
       
       return res.status(500).json({ 
         message: 'Failed to process health data', 
@@ -563,9 +567,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Waitlist endpoint for email collection
   app.post('/api/waitlist/join', async (req: Request, res: Response) => {
     try {
+      log(`Received waitlist request with body: ${JSON.stringify(req.body)}`, 'waitlist');
       const { email } = req.body;
       
       if (!email || typeof email !== 'string' || !email.includes('@')) {
+        log(`Invalid email format: ${email}`, 'waitlist');
         return res.status(400).json({
           success: false,
           message: 'Please provide a valid email address'
@@ -590,6 +596,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                         req.connection.remoteAddress || 
                         'unknown';
       
+      log(`Processing waitlist with email: ${email}, timestamp: ${timestamp}, IP: ${ipAddress}`, 'waitlist');
+      
       // Add to Google Sheets waitlist
       const success = await addToWaitlist({
         email,
@@ -598,12 +606,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       if (success) {
-        log(`Added to waitlist: ${email}`, 'waitlist');
+        log(`Successfully added to waitlist: ${email}`, 'waitlist');
         return res.status(200).json({
           success: true,
           message: 'You have been added to our waitlist!'
         });
       } else {
+        log(`Failed to add to waitlist: ${email}`, 'waitlist');
         return res.status(500).json({
           success: false,
           message: 'Failed to add you to our waitlist. Please try again later.'
@@ -612,6 +621,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error: any) {
       log(`Waitlist error: ${error.message}`, 'waitlist');
+      console.error('Waitlist full error:', error);
       return res.status(500).json({
         success: false,
         message: 'An error occurred. Please try again later.'

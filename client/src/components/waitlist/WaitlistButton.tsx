@@ -13,7 +13,19 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { CheckCircle2 } from 'lucide-react';
 
-export function WaitlistButton() {
+interface WaitlistButtonProps {
+  buttonText?: string;
+  buttonClass?: string;
+  buttonSize?: "default" | "sm" | "lg" | "icon";
+  showInCardView?: boolean;
+}
+
+export function WaitlistButton({
+  buttonText = "Join the Waitlist",
+  buttonClass = "shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white",
+  buttonSize = "lg",
+  showInCardView = false
+}: WaitlistButtonProps = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
@@ -72,16 +84,20 @@ export function WaitlistButton() {
     setInviteCode('');
   };
 
+  const renderButton = () => (
+    <Button 
+      size={buttonSize} 
+      className={buttonClass}
+    >
+      {buttonText}
+    </Button>
+  );
+
   return (
-    <div className="fixed bottom-4 right-4 z-40">
+    <div className={showInCardView ? '' : 'fixed bottom-4 right-4 z-40'}>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          <Button 
-            size="lg" 
-            className="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Join the Waitlist
-          </Button>
+          {renderButton()}
         </DialogTrigger>
         <DialogContent className="sm:max-w-md bg-white border-gray-200">
           <DialogHeader>

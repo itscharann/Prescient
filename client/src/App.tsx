@@ -4,6 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import HealthAnalysisApp from "@/components/HealthAnalysisApp";
 import NotFound from "@/pages/not-found";
+import { AuthProvider } from "./lib/auth-context";
+import { WaitlistUI } from "@/components/waitlist";
 
 function Router() {
   return (
@@ -17,8 +19,11 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <AuthProvider>
+        <Router />
+        <WaitlistUI />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

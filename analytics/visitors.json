@@ -1,29 +1,18 @@
 [
   {
-    "timestamp": "2025-04-06T04:16:04.878Z",
-    "ip": "203.192.244.185, 10.84.4.129",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/progress.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ResultsSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
+    "timestamp": "2025-04-06T04:37:32.596Z",
+    "ip": "35.244.8.234, 10.84.5.81",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
+    "requestPath": "/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-separator.js?v=3dd2bf54",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ui/separator.tsx",
     "deviceType": "desktop"
   },
   {
-    "timestamp": "2025-04-06T04:16:04.881Z",
-    "ip": "203.192.244.185, 10.84.0.21",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/src/components/ui/skeleton.tsx",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/src/components/ResultsSection.tsx",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
-    "deviceType": "desktop"
-  },
-  {
-    "timestamp": "2025-04-06T04:16:04.893Z",
-    "ip": "203.192.244.185, 10.84.8.46",
-    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-    "requestPath": "/",
-    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/",
-    "language": "en-GB,en-US;q=0.9,en;q=0.8,hi;q=0.7,kn;q=0.6",
+    "timestamp": "2025-04-06T04:37:32.597Z",
+    "ip": "35.244.8.234, 10.84.0.21",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/118.0.5993.88 Safari/537.36",
+    "requestPath": "/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WEWUGKL3.js?v=3dd2bf54",
+    "referer": "https://0bc226fd-28ea-4d20-9a8d-262fb3825755-00-29441fnstx1z3.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/vaul.js?v=3dd2bf54",
     "deviceType": "desktop"
   }
 ]

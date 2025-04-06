@@ -27,14 +27,16 @@ async function getSheetsClient(): Promise<sheets_v4.Sheets> {
     console.log('Using service account email:', process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
     
     // Create a JWT client using the service account credentials
-    const auth = new google.auth.JWT({
-      email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'), // Replace escaped newlines
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-    });
+    // Use a simpler credential approach to avoid crypto issues
+    const jwtClient = new google.auth.JWT(
+      process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      undefined,
+      process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+      ['https://www.googleapis.com/auth/spreadsheets']
+    );
 
     // Create and return the Google Sheets client
-    return google.sheets({ version: 'v4', auth });
+    return google.sheets({ version: 'v4', auth: jwtClient });
   } catch (error) {
     console.error('Error creating Google Sheets client:', error);
     throw error;

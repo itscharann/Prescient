@@ -84,5 +84,18 @@
       "normal": 11
     },
     "processingTimeMs": 11394
+  },
+  {
+    "timestamp": "2025-04-06T16:43:09.500Z",
+    "uploadId": "1743957770592",
+    "filename": "Screenshot 2025-03-31 at 2.41.55â¯PM.png",
+    "success": true,
+    "tokenId": "sei-1743957770600-10ce39e4",
+    "resultSummary": {
+      "critical": 0,
+      "abnormal": 1,
+      "normal": 10
+    },
+    "processingTimeMs": 18900
   }
 ]

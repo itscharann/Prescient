@@ -129,9 +129,22 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
             <p className="text-blue-700 max-w-2xl">
               Sync your account to track your full health history, spot predictive markers, and uncover hidden trends; let's help you find root causes before they become problems.
             </p>
+            <div className="mt-4">
+              <WaitlistButton 
+                buttonText="Join the Waitlist" 
+                buttonClass="shadow-md transition-all duration-300 hover:shadow-lg hover:scale-102 rounded-full px-5 py-2 font-medium bg-blue-600 hover:bg-blue-700 text-white"
+                buttonSize="default"
+                showInCardView={true}
+              />
+            </div>
           </div>
-          <div className="inline-block">
-            <WaitlistButton />
+          <div className="hidden md:inline-block">
+            <WaitlistButton 
+              buttonText="Join Now" 
+              buttonClass="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
+              buttonSize="lg"
+              showInCardView={true}
+            />
           </div>
         </div>
       </div>
@@ -260,7 +273,12 @@ const HealthMarkerCard: React.FC<HealthMarkerCardProps> = ({ marker, type }) => 
                           <p className="text-sm text-blue-600 mt-1">
                             Connect your account to access your full health history, tracking predictive markers, potential causes, and long-term trends
                           </p>
-                          <WaitlistButton />
+                          <WaitlistButton 
+                            buttonText="Join the Waitlist" 
+                            buttonClass="mt-2 shadow-md transition-all duration-300 hover:shadow-lg rounded-full px-4 py-1 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
+                            buttonSize="sm"
+                            showInCardView={true}
+                          />
                         </div>
                       </div>
                     </div>

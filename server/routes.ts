@@ -578,16 +578,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Create a timestamp in CET timezone
+      // Create a timestamp in CET timezone with standardized format
       const now = new Date();
-      const timestamp = now.toLocaleString('en-US', { 
-        timeZone: 'Europe/Paris', // CET timezone
+      const timestamp = now.toLocaleString('en-GB', { 
+        timeZone: 'Europe/Berlin', // CET timezone
         year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
         hour12: false
       });
       

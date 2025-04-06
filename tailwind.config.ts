@@ -140,9 +140,11 @@ export default {
         "pulse-slow": {
           "0%, 100%": {
             opacity: "1",
+            transform: "scale(1)",
           },
           "50%": {
-            opacity: "0.8",
+            opacity: "0.7",
+            transform: "scale(1.05)",
           },
         },
         "pulse-subtle": {
@@ -151,7 +153,7 @@ export default {
             opacity: "1",
           },
           "50%": {
-            transform: "scale(1.03)",
+            transform: "scale(1.02)",
             opacity: "0.95",
           },
         },
@@ -161,6 +163,16 @@ export default {
           },
           "50%": {
             transform: "translateY(-5px)",
+          },
+        },
+        "scroll-reveal": {
+          "0%": {
+            opacity: "0",
+            transform: "translateY(30px)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translateY(0)",
           },
         },
       },
@@ -173,9 +185,10 @@ export default {
         "slide-down-fade": "slide-down-fade 0.7s ease-out", 
         "slide-left-fade": "slide-left-fade 0.7s ease-out",
         "slide-right-fade": "slide-right-fade 0.7s ease-out",
-        "pulse-slow": "pulse-slow 3s ease-in-out infinite",
-        "pulse-subtle": "pulse-subtle 4s ease-in-out infinite",
-        "float": "float 3s ease-in-out infinite",
+        "pulse-slow": "pulse-slow 5s ease-in-out infinite",
+        "pulse-subtle": "pulse-subtle 6s ease-in-out infinite",
+        "float": "float 4s ease-in-out infinite",
+        "scroll-reveal": "scroll-reveal 1.2s ease-out",
       },
     },
   },

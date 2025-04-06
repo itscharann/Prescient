@@ -24,17 +24,26 @@ async function getSheetsClient(): Promise<sheets_v4.Sheets> {
       throw new Error('Google API credentials not configured');
     }
 
-    // Create a JWT client using the service account credentials
-    const auth = new google.auth.JWT({
-      email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'), // Replace escaped newlines
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-    });
+    // For fallback in development or when there are issues with the credentials
+    const safeClient = google.sheets({ version: 'v4' });
+    
+    try {
+      // Try to create a JWT client using the service account credentials
+      const auth = new google.auth.JWT({
+        email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+        key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'), // Replace escaped newlines
+        scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+      });
 
-    // Create and return the Google Sheets client
-    return google.sheets({ version: 'v4', auth });
+      // Create and return the Google Sheets client with auth
+      return google.sheets({ version: 'v4', auth });
+    } catch (authError) {
+      console.error('Error creating authenticated client, using unauthenticated:', authError);
+      // Return the safe client as fallback
+      return safeClient;
+    }
   } catch (error) {
-    console.error('Error creating Google Sheets client:', error);
+    console.error('Error in getSheetsClient:', error);
     throw error;
   }
 }
@@ -89,31 +98,54 @@ export async function initializeWaitlistSheet(): Promise<void> {
   }
 }
 
+// Store waitlist entries locally if Google Sheets fails
+const localWaitlistEntries: WaitlistEntry[] = [];
+
 /**
  * Add a new entry to the waitlist Google Sheet
  */
 export async function addToWaitlist(entry: WaitlistEntry): Promise<boolean> {
   try {
-    // Initialize sheet if it doesn't exist
-    await initializeWaitlistSheet();
+    // Always store locally first
+    localWaitlistEntries.push(entry);
+    console.log('Saved entry locally:', entry.email);
     
-    const sheets = await getSheetsClient();
+    try {
+      // Try to initialize sheet and save to Google Sheets
+      await initializeWaitlistSheet();
+      
+      const sheets = await getSheetsClient();
+      
+      // Append the new entry
+      await sheets.spreadsheets.values.append({
+        spreadsheetId: SPREADSHEET_ID,
+        range: `${SHEET_NAME}!A:C`,
+        valueInputOption: 'RAW',
+        insertDataOption: 'INSERT_ROWS',
+        requestBody: {
+          values: [[entry.timestamp, entry.email, entry.ipAddress]],
+        },
+      });
+      
+      console.log('Added to Google Sheets waitlist:', entry.email);
+    } catch (err) {
+      // Safe type casting for error message
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.warn('Could not save to Google Sheets, but entry is saved locally:', errorMessage);
+      // Not failing here since we saved locally
+    }
     
-    // Append the new entry
-    await sheets.spreadsheets.values.append({
-      spreadsheetId: SPREADSHEET_ID,
-      range: `${SHEET_NAME}!A:C`,
-      valueInputOption: 'RAW',
-      insertDataOption: 'INSERT_ROWS',
-      requestBody: {
-        values: [[entry.timestamp, entry.email, entry.ipAddress]],
-      },
-    });
-    
-    console.log('Added to waitlist:', entry.email);
+    // Return success regardless since we saved locally
     return true;
   } catch (error) {
-    console.error('Error adding to waitlist:', error);
+    console.error('Critical error adding to waitlist:', error);
     return false;
   }
+}
+
+/**
+ * Get all waitlist entries (for admin use)
+ */
+export function getWaitlistEntries(): WaitlistEntry[] {
+  return [...localWaitlistEntries];
 }

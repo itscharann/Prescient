@@ -78,7 +78,7 @@ export function WaitlistButton() {
         <DialogTrigger asChild>
           <Button 
             size="lg" 
-            className="shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
+            className="waitlist-trigger shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-105 rounded-full px-6 font-medium animate-pulse-subtle bg-blue-600 hover:bg-blue-700 text-white"
           >
             Join the Waitlist
           </Button>
@@ -127,7 +127,7 @@ export function WaitlistButton() {
           <Separator className="my-4 bg-gray-200" />
           
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-center text-gray-600">Have an invite code?</h3>
+            <h3 className="text-sm font-medium text-center text-gray-700">Have an invite code?</h3>
             <form onSubmit={handleLogin} className="flex flex-col space-y-2">
               <Input
                 type="text"
@@ -140,7 +140,7 @@ export function WaitlistButton() {
               <Button 
                 type="button" 
                 variant="outline" 
-                className="w-full text-gray-400 border-gray-300 cursor-not-allowed opacity-70"
+                className="w-full text-black-400 border-gray-300 cursor-not-allowed opacity-70"
                 disabled
               >
                 Coming Soon

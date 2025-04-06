@@ -89,6 +89,54 @@ export default {
             transform: "translateY(0)",
           },
         },
+        "fade-in-slow": {
+          from: {
+            opacity: "0",
+          },
+          to: {
+            opacity: "1",
+          },
+        },
+        "slide-up-fade": {
+          from: {
+            opacity: "0",
+            transform: "translateY(20px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateY(0)",
+          },
+        },
+        "slide-down-fade": {
+          from: {
+            opacity: "0",
+            transform: "translateY(-20px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateY(0)",
+          },
+        },
+        "slide-left-fade": {
+          from: {
+            opacity: "0",
+            transform: "translateX(-20px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateX(0)",
+          },
+        },
+        "slide-right-fade": {
+          from: {
+            opacity: "0",
+            transform: "translateX(20px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateX(0)",
+          },
+        },
         "pulse-slow": {
           "0%, 100%": {
             opacity: "1",
@@ -120,6 +168,11 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.5s ease-out",
+        "fade-in-slow": "fade-in-slow 0.8s ease-out",
+        "slide-up-fade": "slide-up-fade 0.7s ease-out",
+        "slide-down-fade": "slide-down-fade 0.7s ease-out", 
+        "slide-left-fade": "slide-left-fade 0.7s ease-out",
+        "slide-right-fade": "slide-right-fade 0.7s ease-out",
         "pulse-slow": "pulse-slow 3s ease-in-out infinite",
         "pulse-subtle": "pulse-subtle 4s ease-in-out infinite",
         "float": "float 3s ease-in-out infinite",

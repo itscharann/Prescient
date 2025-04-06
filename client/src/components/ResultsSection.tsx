@@ -29,78 +29,86 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
 
   return (
     <div className="space-y-8">
-      <h2 className="text-2xl font-semibold">Analysis Results</h2>
+      <h2 className="text-2xl font-semibold animate-slide-down-fade">Analysis Results</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <MarkerSummaryCard 
-          count={summary.critical} 
-          total={totalMarkers}
-          label="Critical"
-          icon={<AlertCircle className="h-5 w-5 text-red-600" />} 
-          color="border-red-200"
-        />
-        <MarkerSummaryCard 
-          count={summary.abnormal} 
-          total={totalMarkers}
-          label="Abnormal"
-          icon={<AlertTriangle className="h-5 w-5 text-yellow-600" />} 
-          color="border-yellow-200"
-        />
-        <MarkerSummaryCard 
-          count={summary.normal} 
-          total={totalMarkers}
-          label="Normal"
-          icon={<CheckCircle className="h-5 w-5 text-green-600" />} 
-          color="border-green-200"
-        />
+        <div className="animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
+          <MarkerSummaryCard 
+            count={summary.critical} 
+            total={totalMarkers}
+            label="Critical"
+            icon={<AlertCircle className="h-5 w-5 text-red-600" />} 
+            color="border-red-200"
+          />
+        </div>
+        <div className="animate-slide-up-fade" style={{ animationDelay: '0.3s' }}>
+          <MarkerSummaryCard 
+            count={summary.abnormal} 
+            total={totalMarkers}
+            label="Abnormal"
+            icon={<AlertTriangle className="h-5 w-5 text-yellow-600" />} 
+            color="border-yellow-200"
+          />
+        </div>
+        <div className="animate-slide-up-fade" style={{ animationDelay: '0.5s' }}>
+          <MarkerSummaryCard 
+            count={summary.normal} 
+            total={totalMarkers}
+            label="Normal"
+            icon={<CheckCircle className="h-5 w-5 text-green-600" />} 
+            color="border-green-200"
+          />
+        </div>
       </div>
       
       <div className="space-y-10">
         {criticalMarkers.length > 0 && (
-          <div>
+          <div className="animate-fade-in-slow" style={{ animationDelay: '0.7s' }}>
             <h3 className="text-xl font-semibold mb-4 flex items-center text-red-600">
               <AlertCircle className="mr-2 h-5 w-5" />
               Critical Markers
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               {criticalMarkers.map((marker: HealthMarker, index: number) => (
-                <HealthMarkerCard 
-                  key={`critical-${index}`} 
-                  marker={marker} 
-                  type="critical" 
-                />
+                <div key={`critical-${index}`} className="animate-slide-left-fade" style={{ animationDelay: `${0.9 + index * 0.2}s` }}>
+                  <HealthMarkerCard 
+                    marker={marker} 
+                    type="critical" 
+                  />
+                </div>
               ))}
             </div>
           </div>
         )}
         
         {abnormalMarkers.length > 0 && (
-          <div>
+          <div className="animate-fade-in-slow" style={{ animationDelay: '1.1s' }}>
             <h3 className="text-xl font-semibold mb-4 flex items-center text-yellow-600">
               <AlertTriangle className="mr-2 h-5 w-5" />
               Abnormal Markers
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               {abnormalMarkers.map((marker: HealthMarker, index: number) => (
-                <HealthMarkerCard 
-                  key={`abnormal-${index}`} 
-                  marker={marker} 
-                  type="abnormal" 
-                />
+                <div key={`abnormal-${index}`} className="animate-slide-right-fade" style={{ animationDelay: `${1.3 + index * 0.1}s` }}>
+                  <HealthMarkerCard 
+                    marker={marker} 
+                    type="abnormal" 
+                  />
+                </div>
               ))}
             </div>
           </div>
         )}
         
         {normalMarkers.length > 0 && (
-          <div>
+          <div className="animate-fade-in-slow" style={{ animationDelay: '1.5s' }}>
             <h3 className="text-xl font-semibold mb-4 flex items-center text-green-600">
               <CheckCircle className="mr-2 h-5 w-5" />
               Normal Markers
             </h3>
             <div className="grid md:grid-cols-3 gap-3">
               {normalMarkers.map((marker: HealthMarker, index: number) => (
-                <div key={`normal-${index}`} className="flex justify-center">
+                <div key={`normal-${index}`} className="flex justify-center animate-fade-in" style={{ animationDelay: `${1.7 + index * 0.05}s` }}>
                   <HealthMarkerCard 
                     marker={marker} 
                     type="normal" 
@@ -113,7 +121,7 @@ const ResultsSection: React.FC<ResultsSectionProps> = ({ analysis, isAnalyzing }
       </div>
       
       {/* Waitlist Component */}
-      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm">
+      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm animate-fade-in-slow" style={{ animationDelay: '2s' }}>
         <div className="flex flex-col md:flex-row items-center justify-between">
           <div className="mb-4 md:mb-0 md:mr-6">
             <h3 className="text-xl font-semibold text-blue-800 mb-2">Unlock Your Complete Health Story</h3>
@@ -319,22 +327,22 @@ const AnalysisLoadingState: React.FC = () => {
   }, []);
   
   return (
-    <div className="font-sans">
-      <h2 className="text-2xl font-semibold mb-4">Analyzing Your Health Data</h2>
-      <p className="text-muted-foreground mb-6">
+    <div className="font-sans animate-fade-in-slow">
+      <h2 className="text-2xl font-semibold mb-4 animate-slide-down-fade">Analyzing Your Health Data</h2>
+      <p className="text-muted-foreground mb-6 animate-fade-in" style={{ animationDelay: '0.2s' }}>
         Please wait while our AI analyzes your health report...
       </p>
       
       {/* Loading progress */}
-      <div className="mb-10">
+      <div className="mb-10 animate-fade-in" style={{ animationDelay: '0.4s' }}>
         <div className="h-1 w-full bg-gray-200 rounded-full mb-4 overflow-hidden">
           <div className="h-full bg-blue-500 animate-pulse rounded-full"></div>
         </div>
         
         {/* Loading fact card */}
-        <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-8">
+        <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-8 animate-pulse-subtle">
           <div className="flex items-start">
-            <div className="bg-blue-100 rounded-full p-2 mr-4">
+            <div className="bg-blue-100 rounded-full p-2 mr-4 animate-float">
               <AlertCircle className="h-5 w-5 text-blue-600" />
             </div>
             <div>
@@ -347,7 +355,7 @@ const AnalysisLoadingState: React.FC = () => {
       
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="border">
+          <Card key={i} className="border animate-fade-in" style={{ animationDelay: `${0.3 + i * 0.2}s` }}>
             <CardContent className="p-4">
               <Skeleton className="h-4 w-20 mb-2" />
               <Skeleton className="h-8 w-12 mb-2" />
@@ -360,11 +368,11 @@ const AnalysisLoadingState: React.FC = () => {
       
       <div className="space-y-6">
         {[1, 2].map((section) => (
-          <div key={section}>
+          <div key={section} className="animate-fade-in-slow" style={{ animationDelay: `${0.8 + section * 0.3}s` }}>
             <Skeleton className="h-6 w-40 mb-4" />
             <div className="grid md:grid-cols-2 gap-4">
               {[1, 2].map((card) => (
-                <Card key={`${section}-${card}`} className="border">
+                <Card key={`${section}-${card}`} className="border animate-slide-up-fade" style={{ animationDelay: `${1 + section * 0.3 + card * 0.2}s` }}>
                   <CardHeader className="pb-2">
                     <div className="flex justify-between">
                       <div>
@@ -392,7 +400,7 @@ const AnalysisLoadingState: React.FC = () => {
       </div>
       
       {/* Waitlist Component - Skeleton */}
-      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm">
+      <div className="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-6 shadow-sm animate-fade-in-slow" style={{ animationDelay: '2s' }}>
         <div className="flex flex-col md:flex-row items-center justify-between">
           <div className="mb-4 md:mb-0 md:mr-6">
             <Skeleton className="h-6 w-64 mb-3" />

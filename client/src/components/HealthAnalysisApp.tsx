@@ -96,15 +96,15 @@ export default function HealthAnalysisApp() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-7xl">
-      <header className="text-center mb-8">
+    <div className="container mx-auto px-4 py-6 max-w-7xl animate-fade-in-slow">
+      <header className="text-center mb-8 animate-slide-down-fade">
         <h1 className="text-3xl md:text-4xl font-bold mb-2 flex items-center justify-center">
           Less guessing, more living <span className="text-yellow-400 ml-2">✨</span>
         </h1>
       </header>
 
       {/* Full-width upload section at the top */}
-      <div className="mb-8">
+      <div className="mb-8 animate-slide-up-fade">
         <UploadSection 
           onAnalyze={handleAnalyze} 
           isAnalyzing={analysisMutation.isPending} 
@@ -117,14 +117,14 @@ export default function HealthAnalysisApp() {
       {(analysis || analysisMutation.isPending) && (
         <>
           <div className="grid gap-8 grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 animate-slide-left-fade" data-testid="results-section">
               <ResultsSection 
                 analysis={analysis} 
                 isAnalyzing={analysisMutation.isPending}
               />
             </div>
             
-            <div className="lg:col-span-5 space-y-8">
+            <div className="lg:col-span-5 space-y-8 animate-slide-right-fade">
               {/* Only show community section when analysis exists */}
               {analysis && (
                 <>
@@ -135,7 +135,7 @@ export default function HealthAnalysisApp() {
                   
                   {/* Display token info below community section if available */}
                   {tokenId && (
-                    <div className="mt-6">
+                    <div className="mt-6 animate-fade-in">
                       <TokenInfoCard tokenId={tokenId} />
                     </div>
                   )}
@@ -145,7 +145,7 @@ export default function HealthAnalysisApp() {
           </div>
           
           {/* Footer disclaimer */}
-          <footer className="mt-12 py-4 border-t border-gray-200">
+          <footer className="mt-12 py-4 border-t border-gray-200 animate-fade-in-slow">
             <p className="text-center text-gray-500 text-sm">
               Your health data is not stored, just analyzed in the moment
             </p>

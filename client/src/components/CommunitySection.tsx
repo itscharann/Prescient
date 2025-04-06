@@ -348,27 +348,31 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
   };
 
   return (
-    <Card className="border border-gray-200 shadow-sm">
+    <Card className="border border-gray-200 shadow-sm animate-fade-in-slow">
       <CardContent className="p-6">
-        <div className="flex items-center space-x-2 mb-6">
+        <div className="flex items-center space-x-2 mb-6 animate-slide-down-fade" style={{ animationDelay: '0.3s' }}>
           <Users className="h-5 w-5 text-blue-600" />
           <h2 className="text-xl font-semibold">Community Support</h2>
         </div>
         
-        <h3 className="text-base font-medium mb-4">Like Reddit, but discussions built around specific health traits.
+        <h3 className="text-base font-medium mb-4 animate-fade-in" style={{ animationDelay: '0.5s' }}>Like Reddit, but discussions built around specific health traits.
           
         Engage with 12,200+ others who share similar markers.</h3>
         
-        <div className="flex flex-wrap gap-2 mb-6">
-          {relevantChannelsState.map((channel) => (
+        <div className="flex flex-wrap gap-2 mb-6 animate-fade-in" style={{ animationDelay: '0.7s' }}>
+          {relevantChannelsState.map((channel, index) => (
             <Button
               key={channel.name}
               variant={channel.name === activeChannel ? "default" : "outline"}
-              className={
-                channel.name === activeChannel
+              className={`
+                ${channel.name === activeChannel
                   ? `${channel.type === 'critical' ? 'bg-red-600 hover:bg-red-700' : 'bg-yellow-600 hover:bg-yellow-700'} text-white rounded-full`
                   : `${channel.type === 'critical' ? 'text-red-700 border-red-200 bg-red-50 hover:bg-red-100' : 'text-yellow-700 border-yellow-200 bg-yellow-50 hover:bg-yellow-100'} rounded-full`
-              }
+                } 
+                transition-all duration-300 hover:scale-105
+                animate-fade-in
+              `}
+              style={{ animationDelay: `${0.8 + index * 0.1}s` }}
               onClick={() => handleChannelClick(channel.name)}
             >
               {channel.name}
@@ -376,14 +380,18 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
           ))}
         </div>
         
-        <div className="border-t border-gray-200 pt-5">
-          <h3 className="text-lg font-medium mb-4">Discussion: {activeChannel}</h3>
+        <div className="border-t border-gray-200 pt-5 animate-fade-in-slow" style={{ animationDelay: '1.2s' }}>
+          <h3 className="text-lg font-medium mb-4 animate-slide-down-fade" style={{ animationDelay: '1.3s' }}>Discussion: {activeChannel}</h3>
           
           <div className="space-y-4 mb-4 max-h-64 overflow-y-auto">
             {messages.map((msg, index) => (
-              <div key={index} className={`flex items-start space-x-2 ${msg.isCurrentUser ? 'justify-end' : ''}`}>
+              <div 
+                key={index} 
+                className={`flex items-start space-x-2 ${msg.isCurrentUser ? 'justify-end' : ''} animate-fade-in`}
+                style={{ animationDelay: `${1.4 + index * 0.15}s` }}
+              >
                 {!msg.isCurrentUser && (
-                  <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  <div className="bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 animate-pulse-subtle">
                     <MessageSquare className="h-4 w-4 text-gray-500" />
                   </div>
                 )}
@@ -397,7 +405,7 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
                   </p>
                 </div>
                 {msg.isCurrentUser && (
-                  <div className="bg-blue-500 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
+                  <div className="bg-blue-500 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 animate-pulse-subtle">
                     <MessageSquare className="h-4 w-4 text-white" />
                   </div>
                 )}
@@ -405,7 +413,7 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
             ))}
           </div>
           
-          <div className="flex items-center space-x-2 mt-6">
+          <div className="flex items-center space-x-2 mt-6 animate-slide-up-fade" style={{ animationDelay: '2s' }}>
             <Input
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
@@ -415,9 +423,9 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({ analysis, communiti
             />
             <Button 
               onClick={handleSendMessage} 
-              className="bg-blue-600 hover:bg-blue-700 rounded-md px-4"
+              className="bg-blue-600 hover:bg-blue-700 rounded-md px-4 transition-all duration-300 hover:scale-105"
             >
-              Send
+              <Send className="h-4 w-4" />
             </Button>
           </div>
         </div>

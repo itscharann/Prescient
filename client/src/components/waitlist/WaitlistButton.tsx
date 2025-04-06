@@ -11,17 +11,12 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { useAuth } from '@/lib/auth-context';
 
 export function WaitlistButton() {
-  const { isLoggedIn } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-
-  // Don't render if user is logged in
-  if (isLoggedIn) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,14 +38,11 @@ export function WaitlistButton() {
     }, 2000);
   };
 
-  const { login } = useAuth();
-  
+  // Disabled login function
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Invite code submitted:', inviteCode);
-    login(inviteCode);
+    console.log('Login functionality disabled');
     setInviteCode('');
-    setIsOpen(false);
   };
 
   return (
@@ -64,7 +56,7 @@ export function WaitlistButton() {
             Join the Waitlist
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md bg-white">
           <DialogHeader>
             <DialogTitle>Join Our Private Alpha</DialogTitle>
             <DialogDescription>
@@ -81,9 +73,9 @@ export function WaitlistButton() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="h-12"
+                    className="h-12 bg-white border-gray-200"
                   />
-                  <Button type="submit" className="w-full mt-2">
+                  <Button type="submit" className="w-full mt-2 bg-blue-500 hover:bg-blue-600">
                     Join Waitlist
                   </Button>
                 </div>
@@ -109,10 +101,16 @@ export function WaitlistButton() {
                 placeholder="Enter your invite code"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
-                className="h-10 bg-muted/30"
+                className="h-10 bg-white border-gray-200"
+                disabled
               />
-              <Button type="submit" variant="outline" className="w-full">
-                Log In
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="w-full text-gray-400 border-gray-300 cursor-not-allowed opacity-70"
+                disabled
+              >
+                Coming Soon
               </Button>
             </form>
           </div>
